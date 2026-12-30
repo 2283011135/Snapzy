@@ -19,3 +19,5 @@ Snapzy/Config/Secrets.xcconfig
 .codex
 
 .dd
+
+/dist

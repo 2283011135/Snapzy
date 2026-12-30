@@ -462,8 +462,6 @@ struct CaptureSettingsView: View {
         // MARK: - OCR
 
         if selectedPane == .ocr {
-          PreferencesOCRModelListView()
-
           Section(L10n.PreferencesCapture.ocrNotificationsSection) {
             SettingRow(
               title: L10n.PreferencesCapture.ocrSuccessNotificationTitle,
@@ -855,7 +853,6 @@ struct CaptureSettingsView: View {
         if selectedPane == .general {
           Section(L10n.PreferencesCapture.afterCaptureSection) {
             AfterCaptureMatrixView()
-            AfterCaptureCustomizeRow()
 
             Text(L10n.PreferencesCapture.removeBackground)
               .font(.caption)

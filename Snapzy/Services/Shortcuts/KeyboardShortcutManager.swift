@@ -30,10 +30,10 @@ struct ShortcutConfig: Equatable, Codable {
     modifiers: UInt32(cmdKey | shiftKey)
   )
 
-  /// Cmd + Shift + 4
+  /// F1 — personal Snipaste-style screenshot shortcut
   static let defaultArea = ShortcutConfig(
-    keyCode: UInt32(kVK_ANSI_4),
-    modifiers: UInt32(cmdKey | shiftKey)
+    keyCode: UInt32(kVK_F1),
+    modifiers: 0
   )
 
   /// Ctrl + Cmd + Shift + 4
@@ -48,10 +48,10 @@ struct ShortcutConfig: Equatable, Codable {
     modifiers: UInt32(cmdKey | shiftKey)
   )
 
-  /// Cmd + Shift + 5
+  /// F4 — personal recording shortcut
   static let defaultRecording = ShortcutConfig(
-    keyCode: UInt32(kVK_ANSI_5),
-    modifiers: UInt32(cmdKey | shiftKey)
+    keyCode: UInt32(kVK_F4),
+    modifiers: 0
   )
 
   /// Cmd + Shift + Space — suggested value only; the shortcut ships unbound (cleared) by default.
@@ -60,10 +60,10 @@ struct ShortcutConfig: Equatable, Codable {
     modifiers: UInt32(cmdKey | shiftKey)
   )
 
-  /// Cmd + Shift + 6
+  /// F2 — personal scrolling capture shortcut
   static let defaultScrollingCapture = ShortcutConfig(
-    keyCode: UInt32(kVK_ANSI_6),
-    modifiers: UInt32(cmdKey | shiftKey)
+    keyCode: UInt32(kVK_F2),
+    modifiers: 0
   )
 
   /// Cmd + Shift + 2
@@ -127,10 +127,10 @@ struct ShortcutConfig: Equatable, Codable {
     modifiers: UInt32(cmdKey | shiftKey)
   )
 
-  /// Cmd + Shift + L
-  static let defaultCloudUploads = ShortcutConfig(
-    keyCode: UInt32(kVK_ANSI_L),
-    modifiers: UInt32(cmdKey | shiftKey)
+  /// F3 — personal pin-from-clipboard shortcut
+  static let defaultPinFromClipboard = ShortcutConfig(
+    keyCode: UInt32(kVK_F3),
+    modifiers: 0
   )
 
   /// Cmd + Shift + K
@@ -510,7 +510,7 @@ enum GlobalShortcutKind: String, CaseIterable, Codable {
   case delayedFullscreen
   case annotate
   case videoEditor
-  case cloudUploads
+  case pinFromClipboard
   case shortcutList
   case ocr
   case translate
@@ -565,8 +565,8 @@ extension GlobalShortcutKind {
       return L10n.Actions.openAnnotate
     case .videoEditor:
       return L10n.Actions.openVideoEditor
-    case .cloudUploads:
-      return L10n.Actions.cloudUploads
+    case .pinFromClipboard:
+      return L10n.Actions.pinFromClipboard
     case .shortcutList:
       return L10n.Actions.showShortcutList
     case .ocr:
@@ -586,7 +586,7 @@ extension GlobalShortcutKind {
     case .allInOne:
       return L10n.AllInOne.captureTitle
     case .screenMemory:
-      return L10n.ScreenMemory.shortcutTitle
+      return "屏幕记忆"
     }
   }
 }
@@ -613,7 +613,7 @@ enum ShortcutAction: Equatable {
   case deleteRecording
   case openAnnotate
   case openVideoEditor
-  case openCloudUploads
+  case openPinFromClipboard
   case openShortcutList
   case openHistory
   case pickColor
@@ -651,7 +651,7 @@ final class KeyboardShortcutManager {
   private(set) var pauseResumeRecordingShortcut: ShortcutConfig
   private(set) var annotateShortcut: ShortcutConfig
   private(set) var videoEditorShortcut: ShortcutConfig
-  private(set) var cloudUploadsShortcut: ShortcutConfig
+  private(set) var pinFromClipboardShortcut: ShortcutConfig
   private(set) var shortcutListShortcut: ShortcutConfig
   private(set) var ocrShortcut: ShortcutConfig
   private(set) var smartElementShortcut: ShortcutConfig
@@ -718,7 +718,7 @@ final class KeyboardShortcutManager {
   private var applicationRecordingHotkeyRef: EventHotKeyRef?
   private var annotateHotkeyRef: EventHotKeyRef?
   private var videoEditorHotkeyRef: EventHotKeyRef?
-  private var cloudUploadsHotkeyRef: EventHotKeyRef?
+  private var pinFromClipboardHotkeyRef: EventHotKeyRef?
   private var shortcutListHotkeyRef: EventHotKeyRef?
   private var ocrHotkeyRef: EventHotKeyRef?
   private var smartElementHotkeyRef: EventHotKeyRef?
@@ -736,20 +736,6 @@ final class KeyboardShortcutManager {
   private var allInOneHotkeyRef: EventHotKeyRef?
   private var screenMemoryHotkeyRef: EventHotKeyRef?
 
-  /// Automation hotkeys: ids are assigned per registration pass, starting above
-  /// the fixed `ZSF*` ids, and mapped back to the automation that owns them.
-  private static let automationHotkeySignature = OSType(0x5A53_5700)  // "ZSW\0"
-  private static let automationHotkeyBaseID: UInt32 = 1000
-  private var automationHotkeyRefs: [EventHotKeyRef] = []
-  private var automationIDsByHotkeyID: [UInt32: UUID] = [:]
-  /// Each automation keeps its hotkey id for the app's lifetime, so a keypress
-  /// dispatched across a re-registration still reaches the same automation.
-  private var stableAutomationHotkeyIDs: [UUID: UInt32] = [:]
-  private let automationStore: AutomationStore = .shared
-  /// `@Published` emits on willSet: the store still holds the previous list while
-  /// the observer runs, so the emitted list is parked here for that refresh.
-  private var automationsOverride: [Automation]?
-
   /// Fn-containing bindings can't be expressed via Carbon `RegisterEventHotKey`;
   /// they are dispatched through key event monitors instead.
   private(set) var fnBindings: [(id: UInt32, config: ShortcutConfig)] = []
@@ -764,7 +750,7 @@ final class KeyboardShortcutManager {
   private let annotateHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4635), id: 5)  // "ZSF5"
   private let videoEditorHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4636), id: 6)  // "ZSF6"
   private let ocrHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4637), id: 7)  // "ZSF7"
-  private let cloudUploadsHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4638), id: 8)  // "ZSF8"
+  private let pinFromClipboardHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4638), id: 8)  // "ZSF8"
   private let objectCutoutHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4639), id: 9)  // "ZSF9"
   private let shortcutListHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4641), id: 10)  // "ZSFA"
   private let historyHotkeyID = EventHotKeyID(signature: OSType(0x5A53_4642), id: 11)  // "ZSFB"
@@ -798,7 +784,7 @@ final class KeyboardShortcutManager {
   private let pauseResumeRecordingShortcutKey = "pauseResumeRecordingShortcut"
   private let annotateShortcutKey = "annotateShortcut"
   private let videoEditorShortcutKey = "videoEditorShortcut"
-  private let cloudUploadsShortcutKey = "cloudUploadsShortcut"
+  private let pinFromClipboardShortcutKey = "pinFromClipboardShortcut"
   private let shortcutListShortcutKey = PreferencesKeys.shortcutListShortcut
   private let ocrShortcutKey = "ocrShortcut"
   private let smartElementShortcutKey = PreferencesKeys.smartElementShortcut
@@ -829,7 +815,7 @@ final class KeyboardShortcutManager {
     pauseResumeRecordingShortcut = .defaultPauseResumeRecording
     annotateShortcut = .defaultAnnotate
     videoEditorShortcut = .defaultVideoEditor
-    cloudUploadsShortcut = .defaultCloudUploads
+    pinFromClipboardShortcut = .defaultPinFromClipboard
     shortcutListShortcut = .defaultShortcutList
     ocrShortcut = .defaultOCR
     smartElementShortcut = .defaultSmartElement
@@ -867,7 +853,16 @@ final class KeyboardShortcutManager {
     )
     setupEventHandler()
     observeRecordingSessionState()
-    observeAutomations()
+
+    // One-time reset to the personal F1/F2/F3/F4 layout.
+    let personalPresetKey = "personalShortcuts.v1"
+    if !UserDefaults.standard.bool(forKey: personalPresetKey) {
+      setAreaShortcut(.defaultArea)
+      setScrollingCaptureShortcut(.defaultScrollingCapture)
+      setRecordingShortcut(.defaultRecording)
+      setPinFromClipboardShortcut(.defaultPinFromClipboard)
+      UserDefaults.standard.set(true, forKey: personalPresetKey)
+    }
 
     // Auto-enable if previously enabled
     if UserDefaults.standard.bool(forKey: shortcutsEnabledKey) {
@@ -948,26 +943,6 @@ final class KeyboardShortcutManager {
       .store(in: &cancellables)
   }
 
-  /// Re-register when automations change so their hotkeys follow edits immediately.
-  private func observeAutomations() {
-    automationStore.$automations
-      .removeDuplicates { lhs, rhs in
-        Self.hotkeySignature(lhs) == Self.hotkeySignature(rhs)
-      }
-      .dropFirst()
-      .sink { [weak self] automations in
-        guard let self else { return }
-        self.automationsOverride = automations
-        self.refreshShortcutRegistration()
-        self.automationsOverride = nil
-      }
-      .store(in: &cancellables)
-  }
-
-  private static func hotkeySignature(_ automations: [Automation]) -> [String] {
-    automations.map { "\($0.id.uuidString)|\($0.isEnabled)|\(String(describing: $0.hotkey))" }
-  }
-
   /// Exposed for the shortcuts settings UI: true when at least one enabled binding
   /// relies on the Fn modifier (and therefore on Accessibility permission).
   var hasFnBoundShortcuts: Bool {
@@ -975,10 +950,7 @@ final class KeyboardShortcutManager {
       guard isShortcutEnabled(for: kind), let config = shortcut(for: kind) else { return false }
       return config.modifiers & ShortcutConfig.functionCarbonModifier != 0
     }
-    return globalUsesFn || automationStore.automations.contains { automation in
-      guard automation.isEnabled, let config = automation.hotkey else { return false }
-      return config.modifiers & ShortcutConfig.functionCarbonModifier != 0
-    }
+    return globalUsesFn
   }
 
   func shortcut(for kind: GlobalShortcutKind) -> ShortcutConfig? {
@@ -1000,7 +972,7 @@ final class KeyboardShortcutManager {
     case .delayedFullscreen: return delayedFullscreenShortcut
     case .annotate: return annotateShortcut
     case .videoEditor: return videoEditorShortcut
-    case .cloudUploads: return cloudUploadsShortcut
+    case .pinFromClipboard: return pinFromClipboardShortcut
     case .shortcutList: return shortcutListShortcut
     case .ocr: return ocrShortcut
     case .smartElement: return smartElementShortcut
@@ -1284,10 +1256,10 @@ final class KeyboardShortcutManager {
   }
 
   /// Update cloud uploads shortcut
-  func setCloudUploadsShortcut(_ config: ShortcutConfig?) {
+  func setPinFromClipboardShortcut(_ config: ShortcutConfig?) {
     mutateShortcutRegistration {
-      setShortcut(config, for: .cloudUploads) {
-        cloudUploadsShortcut = $0
+      setShortcut(config, for: .pinFromClipboard) {
+        pinFromClipboardShortcut = $0
       }
       saveShortcuts()
       saveClearedShortcuts()
@@ -1412,8 +1384,8 @@ final class KeyboardShortcutManager {
     if let videoEditorData = try? encoder.encode(videoEditorShortcut) {
       UserDefaults.standard.set(videoEditorData, forKey: videoEditorShortcutKey)
     }
-    if let cloudUploadsData = try? encoder.encode(cloudUploadsShortcut) {
-      UserDefaults.standard.set(cloudUploadsData, forKey: cloudUploadsShortcutKey)
+    if let pinFromClipboardData = try? encoder.encode(pinFromClipboardShortcut) {
+      UserDefaults.standard.set(pinFromClipboardData, forKey: pinFromClipboardShortcutKey)
     }
     if let shortcutListData = try? encoder.encode(shortcutListShortcut) {
       UserDefaults.standard.set(shortcutListData, forKey: shortcutListShortcutKey)
@@ -1532,10 +1504,10 @@ final class KeyboardShortcutManager {
     {
       videoEditorShortcut = config
     }
-    if let cloudUploadsData = UserDefaults.standard.data(forKey: cloudUploadsShortcutKey),
-      let config = try? decoder.decode(ShortcutConfig.self, from: cloudUploadsData)
+    if let pinFromClipboardData = UserDefaults.standard.data(forKey: pinFromClipboardShortcutKey),
+      let config = try? decoder.decode(ShortcutConfig.self, from: pinFromClipboardData)
     {
-      cloudUploadsShortcut = config
+      pinFromClipboardShortcut = config
     }
     if let shortcutListData = UserDefaults.standard.data(forKey: shortcutListShortcutKey),
       let config = try? decoder.decode(ShortcutConfig.self, from: shortcutListData)
@@ -1764,9 +1736,9 @@ final class KeyboardShortcutManager {
     case videoEditorHotkeyID.id:
       actionName = "video-editor"
       action = .openVideoEditor
-    case cloudUploadsHotkeyID.id:
+    case pinFromClipboardHotkeyID.id:
       actionName = "cloud-uploads"
-      action = .openCloudUploads
+      action = .openPinFromClipboard
     case shortcutListHotkeyID.id:
       actionName = "shortcut-list"
       action = .openShortcutList
@@ -1798,9 +1770,7 @@ final class KeyboardShortcutManager {
       actionName = "screen-memory"
       action = .screenMemory
     default:
-      guard let automationID = automationIDsByHotkeyID[id] else { return }
-      actionName = "automation:\(automationID.uuidString.prefix(8))"
-      action = .runAutomation(automationID)
+      return
     }
 
     DiagnosticLogger.shared.log(.info, .action, "Shortcut triggered: \(actionName)")
@@ -1815,7 +1785,6 @@ final class KeyboardShortcutManager {
 
   private func registerShortcuts() {
     guard shouldRegisterShortcuts else { return }
-    defer { registerAutomationShortcuts() }
 
     registerShortcutIfNeeded(
       kind: .fullscreen,
@@ -1934,10 +1903,10 @@ final class KeyboardShortcutManager {
       ref: &smartElementHotkeyRef
     )
     registerShortcutIfNeeded(
-      kind: .cloudUploads,
-      config: shortcut(for: .cloudUploads),
-      hotkeyID: cloudUploadsHotkeyID,
-      ref: &cloudUploadsHotkeyRef
+      kind: .pinFromClipboard,
+      config: shortcut(for: .pinFromClipboard),
+      hotkeyID: pinFromClipboardHotkeyID,
+      ref: &pinFromClipboardHotkeyRef
     )
     registerShortcutIfNeeded(
       kind: .shortcutList,
@@ -2016,49 +1985,6 @@ final class KeyboardShortcutManager {
       .action,
       "Shortcut registration audit (session \(sessionActive ? "active" : "idle")): \(entries.joined(separator: ", "))"
     )
-  }
-
-  private func registerAutomationShortcuts() {
-    for automation in automationsOverride ?? automationStore.automations {
-      guard automation.isEnabled, !automation.hasUnsupportedSource, let config = automation.hotkey else { continue }
-      let id = stableAutomationHotkeyIDs[automation.id]
-        ?? Self.automationHotkeyBaseID + UInt32(stableAutomationHotkeyIDs.count)
-      stableAutomationHotkeyIDs[automation.id] = id
-      let hotkeyID = EventHotKeyID(signature: Self.automationHotkeySignature, id: id)
-      automationIDsByHotkeyID[hotkeyID.id] = automation.id
-
-      guard config.modifiers & ShortcutConfig.functionCarbonModifier == 0 else {
-        fnBindings.append((id: hotkeyID.id, config: config))
-        continue
-      }
-      guard config.modifiers != 0 else { continue }
-
-      var ref: EventHotKeyRef?
-      let status = RegisterEventHotKey(
-        config.keyCode,
-        config.modifiers,
-        hotkeyID,
-        GetApplicationEventTarget(),
-        0,
-        &ref
-      )
-      if status == noErr, let ref {
-        automationHotkeyRefs.append(ref)
-        DiagnosticLogger.shared.log(
-          .info,
-          .action,
-          "Registered automation shortcut: \(config.displayString)",
-          context: ["automation": automation.id.uuidString]
-        )
-      } else {
-        DiagnosticLogger.shared.log(
-          .warning,
-          .action,
-          "Failed to register automation shortcut",
-          context: ["automation": automation.id.uuidString, "status": String(status)]
-        )
-      }
-    }
   }
 
   private func registerShortcutIfNeeded(
@@ -2207,11 +2133,6 @@ final class KeyboardShortcutManager {
   }
 
   private func unregisterAllShortcuts() {
-    for ref in automationHotkeyRefs {
-      UnregisterEventHotKey(ref)
-    }
-    automationHotkeyRefs.removeAll()
-    automationIDsByHotkeyID.removeAll()
     if let ref = fullscreenHotkeyRef {
       UnregisterEventHotKey(ref)
       fullscreenHotkeyRef = nil
@@ -2288,9 +2209,9 @@ final class KeyboardShortcutManager {
       UnregisterEventHotKey(ref)
       smartElementHotkeyRef = nil
     }
-    if let ref = cloudUploadsHotkeyRef {
+    if let ref = pinFromClipboardHotkeyRef {
       UnregisterEventHotKey(ref)
-      cloudUploadsHotkeyRef = nil
+      pinFromClipboardHotkeyRef = nil
     }
     if let ref = shortcutListHotkeyRef {
       UnregisterEventHotKey(ref)

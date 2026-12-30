@@ -67,13 +67,6 @@ final class ShortcutValidationService {
       ))
     }
 
-    if let automation = conflictingAutomation(for: config, excluding: nil) {
-      return .reject(issue: ShortcutValidationIssue(
-        severity: .error,
-        message: L10n.Automations.shortcutUsedByAutomation(automation.displayName)
-      ))
-    }
-
     if let conflictKind = conflictingAnnotateActionShortcut(for: config, excluding: nil) {
       return .reject(issue: ShortcutValidationIssue(
         severity: .error,
@@ -288,13 +281,6 @@ final class ShortcutValidationService {
       ))
     }
 
-    if let automation = conflictingAutomation(for: config, excluding: automationID) {
-      return .reject(issue: ShortcutValidationIssue(
-        severity: .error,
-        message: L10n.Automations.shortcutUsedByAutomation(automation.displayName)
-      ))
-    }
-
     if let conflictKind = conflictingAnnotateActionShortcut(for: config, excluding: nil) {
       return .reject(issue: ShortcutValidationIssue(
         severity: .error,
@@ -310,12 +296,6 @@ final class ShortcutValidationService {
     }
 
     return .accept(issue: nil)
-  }
-
-  private func conflictingAutomation(for config: ShortcutConfig, excluding excludedID: UUID?) -> Automation? {
-    AutomationStore.shared.automations.first {
-      $0.id != excludedID && $0.isEnabled && $0.hotkey == config
-    }
   }
 
   private func conflictingGlobalShortcut(

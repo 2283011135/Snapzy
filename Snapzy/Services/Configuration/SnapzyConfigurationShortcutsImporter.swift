@@ -449,8 +449,8 @@ private extension KeyboardShortcutManager {
       setAnnotateShortcut(config)
     case .videoEditor:
       setVideoEditorShortcut(config)
-    case .cloudUploads:
-      setCloudUploadsShortcut(config)
+    case .pinFromClipboard:
+      setPinFromClipboardShortcut(config)
     case .shortcutList:
       setShortcutListShortcut(config)
     case .ocr:

@@ -177,7 +177,7 @@ extension GlobalShortcutKind {
     case .delayedFullscreen: return "delayed_fullscreen"
     case .annotate: return "annotate"
     case .videoEditor: return "video_editor"
-    case .cloudUploads: return "cloud_uploads"
+    case .pinFromClipboard: return "cloud_uploads"
     case .shortcutList: return "shortcut_list"
     case .ocr: return "ocr"
     case .translate: return "translate"

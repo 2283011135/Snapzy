@@ -11,7 +11,6 @@ import UniformTypeIdentifiers
 
 struct AdvancedSettingsView: View {
   @AppStorage(PreferencesKeys.diagnosticsEnabled) private var diagnosticsEnabled = true
-  @AppStorage(PreferencesKeys.diagnosticsRetentionDays) private var diagnosticsRetentionDays = LogCleanupScheduler.defaultRetentionDays
   @AppStorage(PreferencesKeys.urlSchemeEnabled) private var urlSchemeEnabled = true
 
   @State private var needsConfigAccess = SnapzyConfigurationService.shared.needsUserSelectedConfigAccess
@@ -127,28 +126,6 @@ struct AdvancedSettingsView: View {
             .labelsHidden()
         }
 
-        SettingRow(
-          title: L10n.PreferencesAdvanced.logRetentionTitle,
-          description: L10n.PreferencesAdvanced.logRetentionDescription(diagnosticsRetentionDays)
-        ) {
-          HStack(spacing: 8) {
-            Text("\(diagnosticsRetentionDays)d")
-              .frame(width: 36, alignment: .trailing)
-              .monospacedDigit()
-              .foregroundColor(.secondary)
-            Stepper(
-              "",
-              value: Binding(
-                get: { diagnosticsRetentionDays },
-                set: { diagnosticsRetentionDays = $0 }
-              ),
-              in: LogCleanupScheduler.retentionDaysRange
-            )
-            .labelsHidden()
-          }
-          .frame(width: 120, alignment: .trailing)
-        }
-
         SettingRow(title: L10n.PreferencesAdvanced.logFilesTitle, description: logSizeText, descriptionStyle: .subtitle) {
           Button(L10n.PreferencesAdvanced.openFolderButton) {
             revealLogFolder()
@@ -161,10 +138,6 @@ struct AdvancedSettingsView: View {
     .formStyle(.grouped)
     .onAppear {
       refreshConfigAccessState()
-      updateLogSize()
-    }
-    .onChange(of: diagnosticsRetentionDays) { _ in
-      LogCleanupScheduler.shared.performCleanupNow()
       updateLogSize()
     }
     .alert(

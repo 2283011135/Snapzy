@@ -22,7 +22,7 @@ nonisolated struct CLIStatusHandler: CLIRequestHandling {
     return CLIStatus(
       appVersion: CLIServer.appVersion,
       cliEnabled: CLIServer.shared.isRunning && !CLIServer.shared.isAgentOnly,
-      onboardingCompleted: OnboardingFlowView.hasCompletedOnboarding,
+      onboardingCompleted: true,
       screenRecordingPermission: permission(
         for: captureManager.permissionStatus,
         requiresRelaunch: captureManager.requiresRelaunchToActivate

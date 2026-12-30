@@ -13,16 +13,12 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
   case menuBar
   case capture
   case annotate
-  case ai
   case translate
   case quickAccess
-  case screenMemory
   case history
   case shortcuts
-  case automations
   case permissions
   case commandLine
-  case cloud
   case advanced
   case about
 
@@ -48,26 +44,18 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
       return L10n.Preferences.captureTab
     case .annotate:
       return L10n.Preferences.annotateTab
-    case .ai:
-      return L10n.Preferences.aiTab
     case .translate:
       return L10n.Preferences.translateTab
     case .quickAccess:
       return L10n.Preferences.quickAccessTab
-    case .screenMemory:
-      return L10n.ScreenMemory.title
     case .history:
       return L10n.Preferences.historyTab
     case .shortcuts:
       return L10n.Preferences.shortcutsTab
-    case .automations:
-      return L10n.Preferences.automationsTab
     case .permissions:
       return L10n.Preferences.permissionsTab
     case .commandLine:
       return L10n.Preferences.commandLineTab
-    case .cloud:
-      return L10n.Preferences.cloudTab
     case .advanced:
       return L10n.Preferences.advancedTab
     case .about:
@@ -87,26 +75,18 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
       return "camera.viewfinder"
     case .annotate:
       return "pencil.and.scribble"
-    case .ai:
-      return "sparkles"
     case .translate:
       return "translate"
     case .quickAccess:
       return "square.stack.3d.up.fill"
-    case .screenMemory:
-      return "rectangle.stack.fill"
     case .history:
       return "clock.arrow.circlepath"
     case .shortcuts:
       return "command"
-    case .automations:
-      return "bolt.circle.fill"
     case .permissions:
       return "lock.shield.fill"
     case .commandLine:
       return "terminal.fill"
-    case .cloud:
-      return "icloud.and.arrow.up.fill"
     case .advanced:
       return "gearshape.2.fill"
     case .about:
@@ -117,7 +97,7 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
   /// Pages that open with their own icon hero, which already names the page, so the window
   /// header stays untitled.
   var showsHero: Bool {
-    self == .shortcuts || self == .automations
+    self == .shortcuts
   }
 
   /// Extra non-displayed terms the sidebar search matches besides the localized title;
@@ -132,26 +112,18 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
       return ["screenshot", "recording", "video", "gif", "ocr", "format", "magnifier", "audio", "microphone"]
     case .annotate:
       return ["editor", "crop", "highlighter", "drag"]
-    case .ai:
-      return ["ask", "prompt", "apple intelligence", "llm", "endpoint", "claude", "codex", "opencode", "agent"]
     case .translate:
       return ["translation", "language", "snip to translate", "auto translate", "apple translation", "claude", "codex", "opencode", "agent", "cli"]
     case .quickAccess:
       return ["floating", "overlay", "card", "swipe", "pin"]
-    case .screenMemory:
-      return ["memory", "notes", "floating", "card", "sticky", "ocr", "shake", "throw", "pinch", "calculator", "lock", "pill"]
     case .history:
       return ["retention", "storage", "panel"]
     case .shortcuts:
       return ["keyboard", "hotkey", "keys"]
-    case .automations:
-      return ["automation", "workflow", "share", "upload", "copy link", "markdown", "one shortcut"]
     case .permissions:
       return ["accessibility", "screen recording", "privacy", "microphone"]
     case .commandLine:
       return ["cli", "terminal", "agent"]
-    case .cloud:
-      return ["upload", "s3", "r2", "bucket"]
     case .advanced:
       return ["backup", "config", "toml", "diagnostics", "logs", "url scheme"]
     case .about:
@@ -162,8 +134,8 @@ enum PreferencesTab: String, CaseIterable, Identifiable, Hashable {
   /// The sidebar list, in unlabelled groups separated by whitespace.
   /// The profile header at the top of the sidebar also opens About.
   static let groups: [[PreferencesTab]] = [
-    [.general, .capture, .quickAccess, .screenMemory, .shortcuts, .automations],
-    [.annotate, .ai, .translate, .history, .menuBar, .cloud],
+    [.general, .capture, .quickAccess, .shortcuts],
+    [.annotate, .translate, .history, .menuBar],
     [.permissions, .commandLine, .advanced],
     [.about],
   ]

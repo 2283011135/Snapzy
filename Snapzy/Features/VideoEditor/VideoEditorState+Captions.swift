@@ -34,7 +34,7 @@ extension VideoEditorState {
   }
 
   nonisolated static func defaultCaptionLocale(appLanguage: String? = nil, current: Locale = .current) -> Locale {
-    let system = VideoEditorAgentToolbox.speechLocale(nil)
+    let system = Locale.current
     guard let appLanguage, !appLanguage.isEmpty else { return system }
     let appCode = Locale(identifier: appLanguage).language.languageCode?.identifier
     if appCode == current.language.languageCode?.identifier {

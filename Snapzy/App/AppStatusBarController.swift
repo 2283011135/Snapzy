@@ -19,8 +19,6 @@ final class AppStatusBarController: ObservableObject {
   // MARK: - Properties
 
   private var statusItem: NSStatusItem?
-  /// Files dropped on the icon run an automation (milestone 5).
-  private let automationDropTarget = AutomationStatusItemDropTarget()
   private var cancellables = Set<AnyCancellable>()
   private let recorder = ScreenRecordingManager.shared
   private let menuBarCustomizationStore = MenuBarCustomizationStore.shared
@@ -31,11 +29,9 @@ final class AppStatusBarController: ObservableObject {
   private var cachedCustomIconDate: Date?
   private lazy var recordingStopImage = makeRecordingStopImage()
   private var menu: NSMenu?
-  private var didDetectCrash = false
 
   // Dependencies injected after setup
   private var viewModel: ScreenCaptureViewModel?
-  private var updater: SPUUpdater?
 
   var screenCaptureViewModel: ScreenCaptureViewModel? {
     viewModel
@@ -64,10 +60,8 @@ final class AppStatusBarController: ObservableObject {
   // MARK: - Public API
 
   /// Setup the status bar item with required dependencies
-  func setup(viewModel: ScreenCaptureViewModel, updater: SPUUpdater, didCrash: Bool = false) {
+  func setup(viewModel: ScreenCaptureViewModel) {
     self.viewModel = viewModel
-    self.updater = updater
-    self.didDetectCrash = didCrash
 
     syncStatusItemVisibility()
     buildMenu()
@@ -75,12 +69,7 @@ final class AppStatusBarController: ObservableObject {
 
     // Pre-allocate area selection windows for instant activation (<150ms)
     AreaSelectionController.shared.prepareWindowPool()
-    DiagnosticLogger.shared.log(
-      .info,
-      .ui,
-      "Status bar item initialized",
-      context: ["previousCrashPrompt": didCrash ? "true" : "false"]
-    )
+    DiagnosticLogger.shared.log(.info, .ui, "Status bar item initialized")
   }
 
   func stopRecording() {
@@ -170,15 +159,10 @@ final class AppStatusBarController: ObservableObject {
       button.action = #selector(statusBarButtonClicked(_:))
       button.sendAction(on: [.leftMouseUp, .rightMouseUp])
       renderStatusItem()
-      automationDropTarget.attach(to: button)
     }
 
     // Occlusion is only known once the status bar window is on screen (see issue #587).
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-      // The status bar window may only exist once the item is on screen.
-      if let self, let button = self.statusItem?.button {
-        self.automationDropTarget.attach(to: button)
-      }
       self?.observeStatusItemOcclusion()
       self?.logStatusItemVisibilityIfChanged(trigger: "setup")
     }
@@ -542,7 +526,6 @@ final class AppStatusBarController: ObservableObject {
     // items filtered out, separators only between non-empty groups.
     for group in MenuBarItemGroup.allCases {
       let groupItems = menuBarCustomizationStore.orderedVisibleItems(for: group)
-        .filter { $0 != .automations || !AutomationStore.shared.automations(for: .menuBar).isEmpty }
         .map { makeMenuItem(for: $0, viewModel: viewModel, shortcutManager: shortcutManager) }
       guard !groupItems.isEmpty else { continue }
       groupItems.forEach { menu?.addItem($0) }
@@ -563,24 +546,6 @@ final class AppStatusBarController: ObservableObject {
       menu?.addItem(NSMenuItem.separator())
     }
 
-    // What's New
-    if let campaign = FeatureIntroManager.shared.getPendingCampaign() {
-      let whatsNewItem = NSMenuItem(
-        title: campaign.menuTitle ?? "What's New",
-        action: #selector(showPendingFeatureIntroAction),
-        keyEquivalent: ""
-      )
-      whatsNewItem.target = self
-      whatsNewItem.image = MenuBarItemImage.symbol("sparkles")
-      whatsNewItem.isEnabled = true
-      menu?.addItem(whatsNewItem)
-    }
-
-    // Check for Updates (hideable, fixed position)
-    if !menuBarCustomizationStore.isHidden(.checkForUpdates) {
-      menu?.addItem(makeMenuItem(for: .checkForUpdates, viewModel: viewModel, shortcutManager: shortcutManager))
-    }
-
     // Preferences
     let prefsItem = NSMenuItem(
       title: L10n.Menu.preferences,
@@ -592,17 +557,6 @@ final class AppStatusBarController: ObservableObject {
     prefsItem.image = MenuBarItemImage.symbol("gear")
     prefsItem.isEnabled = true
     menu?.addItem(prefsItem)
-
-    // Replay onboarding — keep this as the last action before the final separator/Quit item.
-    let replayOnboardingItem = NSMenuItem(
-      title: L10n.PreferencesGeneral.restartOnboardingTitle,
-      action: #selector(replayOnboardingAction),
-      keyEquivalent: ""
-    )
-    replayOnboardingItem.target = self
-    replayOnboardingItem.image = MenuBarItemImage.symbol("arrow.counterclockwise.circle")
-    replayOnboardingItem.isEnabled = true
-    menu?.addItem(replayOnboardingItem)
 
     menu?.addItem(NSMenuItem.separator())
 
@@ -887,16 +841,16 @@ final class AppStatusBarController: ObservableObject {
       item.isEnabled = true
       return item
 
-    case .cloudUploads:
+    case .pinFromClipboard:
       let item = NSMenuItem(
-        title: L10n.Actions.cloudUploads,
-        action: #selector(openCloudUploadsAction),
+        title: L10n.Actions.pinFromClipboard,
+        action: #selector(openPinFromClipboardAction),
         keyEquivalent: ""
       )
-      applyConfiguredShortcut(item, for: .cloudUploads, using: shortcutManager)
+      applyConfiguredShortcut(item, for: .pinFromClipboard, using: shortcutManager)
       item.target = self
-      item.image = MenuBarItemImage.symbol("icloud.and.arrow.up")
-      item.isEnabled = CloudManager.shared.isConfigured
+      item.image = MenuBarItemImage.symbol("pin")
+      item.isEnabled = true
       return item
 
     case .openHistory:
@@ -923,145 +877,7 @@ final class AppStatusBarController: ObservableObject {
       item.isEnabled = true
       return item
 
-    case .checkForUpdates:
-      let item = NSMenuItem(
-        title: L10n.Menu.checkForUpdates,
-        action: #selector(checkForUpdatesAction),
-        keyEquivalent: ""
-      )
-      item.target = self
-      item.image = MenuBarItemImage.symbol("arrow.triangle.2.circlepath")
-      item.isEnabled = true
-      return item
-
-    case .screenMemory:
-      return makeScreenMemoryMenuItem(viewModel: viewModel, shortcutManager: shortcutManager)
-
-    case .automations:
-      return makeAutomationsMenuItem(viewModel: viewModel)
     }
-  }
-
-  /// "Automations" submenu: automations marked for the menu bar, then "Manage Automations…".
-  private func makeAutomationsMenuItem(viewModel: ScreenCaptureViewModel) -> NSMenuItem {
-    let item = NSMenuItem(title: L10n.Automations.menuTitle, action: nil, keyEquivalent: "")
-    item.image = MenuBarItemImage.symbol("bolt")
-    item.isEnabled = true
-
-    let submenu = NSMenu()
-    submenu.autoenablesItems = false
-    for automation in AutomationStore.shared.automations(for: .menuBar) {
-      let entry = NSMenuItem(
-        title: automation.displayName,
-        action: #selector(runAutomationMenuAction(_:)),
-        keyEquivalent: ""
-      )
-      if let hotkey = automation.hotkey, let keyEquivalent = hotkey.menuKeyEquivalent {
-        entry.keyEquivalent = keyEquivalent
-        entry.keyEquivalentModifierMask = hotkey.menuModifierFlags
-      }
-      entry.representedObject = automation.id
-      entry.target = self
-      entry.image = MenuBarItemImage.symbol(automation.symbol ?? automation.captureSpec?.mode.symbol ?? "bolt")
-      entry.isEnabled = viewModel.hasPermission
-      submenu.addItem(entry)
-    }
-    submenu.addItem(NSMenuItem.separator())
-    let manage = NSMenuItem(
-      title: L10n.Automations.manageAutomations,
-      action: #selector(openAutomationsSettingsAction),
-      keyEquivalent: ""
-    )
-    manage.target = self
-    manage.image = MenuBarItemImage.symbol("gearshape")
-    manage.isEnabled = true
-    submenu.addItem(manage)
-    item.submenu = submenu
-    return item
-  }
-
-  /// "Screen Memory" submenu: capture OCR text card or Quick Access pin, scrolling capture, and visibility toggle.
-  private func makeScreenMemoryMenuItem(
-    viewModel: ScreenCaptureViewModel,
-    shortcutManager: KeyboardShortcutManager
-  ) -> NSMenuItem {
-    let item = NSMenuItem(title: L10n.ScreenMemory.title, action: nil, keyEquivalent: "")
-    item.image = MenuBarItemImage.symbol("rectangle.stack")
-    item.isEnabled = true
-
-    let submenu = NSMenu()
-    submenu.autoenablesItems = false
-
-    let captureItem = NSMenuItem(
-      title: L10n.ScreenMemory.menuCapture,
-      action: #selector(screenMemoryCaptureAction),
-      keyEquivalent: ""
-    )
-    applyConfiguredShortcut(captureItem, for: .screenMemory, using: shortcutManager)
-    captureItem.target = self
-    captureItem.image = MenuBarItemImage.symbol("viewfinder")
-    captureItem.isEnabled = viewModel.hasPermission
-    submenu.addItem(captureItem)
-
-    let scrollingItem = NSMenuItem(
-      title: L10n.ScreenMemory.menuScrolling,
-      action: #selector(screenMemoryScrollingAction),
-      keyEquivalent: ""
-    )
-    scrollingItem.target = self
-    scrollingItem.image = MenuBarItemImage.symbol("arrow.up.and.down")
-    scrollingItem.isEnabled = viewModel.hasPermission && !ScrollingCaptureCoordinator.shared.isActive
-    submenu.addItem(scrollingItem)
-
-    if ScreenMemoryCoordinator.shared.hasActiveCards {
-      submenu.addItem(NSMenuItem.separator())
-      let isHidden = ScreenMemoryCoordinator.shared.areCardsHidden
-      let toggleItem = NSMenuItem(
-        title: isHidden ? L10n.ScreenMemory.menuShowAll : L10n.ScreenMemory.menuHideAll,
-        action: #selector(screenMemoryToggleVisibilityAction),
-        keyEquivalent: ""
-      )
-      toggleItem.target = self
-      toggleItem.image = MenuBarItemImage.symbol(isHidden ? "eye" : "eye.slash")
-      toggleItem.isEnabled = true
-      submenu.addItem(toggleItem)
-    }
-
-    item.submenu = submenu
-    return item
-  }
-
-  @objc private func screenMemoryCaptureAction() {
-    logMenuAction("screenMemoryCapture")
-    DispatchQueue.main.async { [weak self] in
-      self?.viewModel?.startScreenMemoryCapture()
-    }
-  }
-
-  @objc private func screenMemoryScrollingAction() {
-    logMenuAction("screenMemoryScrolling")
-    DispatchQueue.main.async { [weak self] in
-      self?.viewModel?.startScreenMemoryCapture(scrolling: true)
-    }
-  }
-
-  @objc private func screenMemoryToggleVisibilityAction() {
-    logMenuAction("screenMemoryToggleVisibility")
-    ScreenMemoryCoordinator.shared.toggleCardsVisibility()
-  }
-
-  @objc private func runAutomationMenuAction(_ sender: NSMenuItem) {
-    guard let id = sender.representedObject as? UUID else { return }
-    // Start after menu tracking ends so the capture overlay doesn't fight the menu.
-    DispatchQueue.main.async {
-      Task { @MainActor in
-        _ = await AutomationLauncher.shared.launch(.id(id), invocation: .menuBar)
-      }
-    }
-  }
-
-  @objc private func openAutomationsSettingsAction() {
-    openPreferencesWindow(tab: .automations)
   }
 
   // MARK: - Menu Actions
@@ -1176,21 +992,9 @@ final class AppStatusBarController: ObservableObject {
     VideoEditorManager.shared.openEmptyEditor()
   }
 
-  @objc private func openCloudUploadsAction() {
-    logMenuAction(
-      "openCloudUploads",
-      context: ["cloudConfigured": CloudManager.shared.isConfigured ? "true" : "false"]
-    )
-    let didShow = CloudUploadHistoryWindowController.shared.toggleWindow()
-    DiagnosticLogger.shared.log(
-      .debug,
-      .cloud,
-      "Cloud uploads window toggled",
-      context: ["shown": didShow ? "true" : "false"]
-    )
-    if didShow {
-      NSApp.activate(ignoringOtherApps: true)
-    }
+  @objc private func openPinFromClipboardAction() {
+    logMenuAction("pinFromClipboard")
+    ClipboardPinService.pinFromClipboard()
   }
 
   @objc private func openHistoryAction() {
@@ -1208,39 +1012,9 @@ final class AppStatusBarController: ObservableObject {
     viewModel?.requestPermission()
   }
 
-  @objc private func checkForUpdatesAction() {
-    logMenuAction("checkForUpdates")
-    UpdaterManager.shared.checkForUpdates()
-  }
-
-  @objc private func showPendingFeatureIntroAction() {
-    logMenuAction("showPendingFeatureIntro")
-    if let campaign = FeatureIntroManager.shared.getPendingCampaign() {
-      FeatureIntroManager.shared.showCampaign(campaign)
-    }
-  }
-
-  @objc private func reportProblemAction() {
-    logMenuAction("reportProblem")
-    CrashReportService.presentAlert()
-    didDetectCrash = false
-  }
-
   @objc private func openPreferencesAction() {
     logMenuAction("openPreferences")
     openPreferencesWindow()
-  }
-
-  @objc private func replayOnboardingAction() {
-    logMenuAction("replayOnboarding")
-    OnboardingFlowView.resetOnboarding()
-    SnapzyOnboardingWindowController.shared.close()
-    PreferencesWindowController.shared.close()
-
-    // Let the status-bar menu finish dismissing before presenting the onboarding window.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-      NotificationCenter.default.post(name: .showOnboarding, object: nil)
-    }
   }
 
   func openCaptureAllInOnePreferences() {

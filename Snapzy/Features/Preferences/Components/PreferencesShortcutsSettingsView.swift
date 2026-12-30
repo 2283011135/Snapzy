@@ -33,7 +33,7 @@ struct ShortcutsSettingsView: View {
   @State private var deleteRecordingShortcut: ShortcutConfig?
   @State private var annotateShortcut: ShortcutConfig?
   @State private var videoEditorShortcut: ShortcutConfig?
-  @State private var cloudUploadsShortcut: ShortcutConfig?
+  @State private var pinFromClipboardShortcut: ShortcutConfig?
   @State private var shortcutListShortcut: ShortcutConfig?
   @State private var pickColorShortcut: ShortcutConfig?
   @State private var measureScreenShortcut: ShortcutConfig?
@@ -110,7 +110,7 @@ struct ShortcutsSettingsView: View {
     )
     _annotateShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .annotate))
     _videoEditorShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .videoEditor))
-    _cloudUploadsShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .cloudUploads))
+    _pinFromClipboardShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .pinFromClipboard))
     _shortcutListShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .shortcutList))
     _pickColorShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .pickColor))
     _measureScreenShortcut = State(initialValue: KeyboardShortcutManager.shared.shortcut(for: .measureScreen))
@@ -382,17 +382,6 @@ struct ShortcutsSettingsView: View {
     )
 
     ShortcutRecorderView(
-      label: L10n.ScreenMemory.shortcutTitle,
-      description: L10n.ScreenMemory.shortcutDescription,
-      shortcut: $screenMemoryShortcut,
-      defaultShortcut: .defaultScreenMemory,
-      isEnabled: globalEnabledBinding(for: .screenMemory),
-      validationIssue: globalValidationIssues[.screenMemory],
-      onSwap: swapAction(for: .global(.screenMemory)),
-      onShortcutChanged: { handleGlobalShortcutChange($0, for: .screenMemory) }
-    )
-
-    ShortcutRecorderView(
       label: L10n.Actions.captureFullscreen,
       description: L10n.PreferencesShortcuts.captureFullscreenDescription,
       shortcut: $fullscreenShortcut,
@@ -634,14 +623,14 @@ struct ShortcutsSettingsView: View {
     )
 
     ShortcutRecorderView(
-      label: L10n.Actions.cloudUploads,
-      description: L10n.PreferencesShortcuts.cloudUploadsDescription,
-      shortcut: $cloudUploadsShortcut,
-      defaultShortcut: .defaultCloudUploads,
-      isEnabled: globalEnabledBinding(for: .cloudUploads),
-      validationIssue: globalValidationIssues[.cloudUploads],
-      onSwap: swapAction(for: .global(.cloudUploads)),
-      onShortcutChanged: { handleGlobalShortcutChange($0, for: .cloudUploads) }
+      label: L10n.Actions.pinFromClipboard,
+      description: L10n.PreferencesShortcuts.pinFromClipboardDescription,
+      shortcut: $pinFromClipboardShortcut,
+      defaultShortcut: .defaultPinFromClipboard,
+      isEnabled: globalEnabledBinding(for: .pinFromClipboard),
+      validationIssue: globalValidationIssues[.pinFromClipboard],
+      onSwap: swapAction(for: .global(.pinFromClipboard)),
+      onShortcutChanged: { handleGlobalShortcutChange($0, for: .pinFromClipboard) }
     )
 
     ShortcutRecorderView(
@@ -974,12 +963,12 @@ struct ShortcutsSettingsView: View {
   private func resetToolsSection(refresh: Bool = true) {
     annotateShortcut = .defaultAnnotate
     videoEditorShortcut = .defaultVideoEditor
-    cloudUploadsShortcut = .defaultCloudUploads
+    pinFromClipboardShortcut = .defaultPinFromClipboard
     shortcutListShortcut = .defaultShortcutList
     pickColorShortcut = nil
     measureScreenShortcut = .defaultMeasureScreen
 
-    let toolsKinds: [GlobalShortcutKind] = [.annotate, .videoEditor, .cloudUploads, .shortcutList, .pickColor, .measureScreen]
+    let toolsKinds: [GlobalShortcutKind] = [.annotate, .videoEditor, .pinFromClipboard, .shortcutList, .pickColor, .measureScreen]
     for kind in toolsKinds {
       globalShortcutEnabled[kind] = true
       manager.setShortcutEnabled(true, for: kind)
@@ -988,7 +977,7 @@ struct ShortcutsSettingsView: View {
 
     manager.setAnnotateShortcut(.defaultAnnotate)
     manager.setVideoEditorShortcut(.defaultVideoEditor)
-    manager.setCloudUploadsShortcut(.defaultCloudUploads)
+    manager.setPinFromClipboardShortcut(.defaultPinFromClipboard)
     manager.setShortcutListShortcut(.defaultShortcutList)
     manager.setPickColorShortcut(nil)
     manager.setMeasureScreenShortcut(.defaultMeasureScreen)
@@ -1330,9 +1319,9 @@ struct ShortcutsSettingsView: View {
       case .videoEditor:
         videoEditorShortcut = config
         manager.setVideoEditorShortcut(config)
-      case .cloudUploads:
-        cloudUploadsShortcut = config
-        manager.setCloudUploadsShortcut(config)
+      case .pinFromClipboard:
+        pinFromClipboardShortcut = config
+        manager.setPinFromClipboardShortcut(config)
       case .shortcutList:
         shortcutListShortcut = config
         manager.setShortcutListShortcut(config)

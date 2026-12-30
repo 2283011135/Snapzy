@@ -17,12 +17,10 @@ extension PostCaptureActionHandler {
   ///   file (GIF / studio recording flows); point it at the moved file.
   func resolveAskedDestinations(
     _ urls: [URL],
-    automation: Automation,
     type: CaptureType,
     updatingCards: Bool = false
   ) async -> [URL] {
-    guard automation.captureSpec?.askSaveLocation == true,
-          let saveAsPrompter,
+    guard let saveAsPrompter,
           let tempCaptures,
           !urls.isEmpty,
           urls.allSatisfy({

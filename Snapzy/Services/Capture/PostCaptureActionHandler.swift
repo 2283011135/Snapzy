@@ -27,7 +27,6 @@ final class PostCaptureActionHandler {
     quickAccess: QuickAccessManager.shared,
     fileAccess: SandboxFileAccessManager.shared,
     screenshotPresetAutoApplier: ScreenshotPresetAutoApplier.shared,
-    defaultAutomation: { AutomationStore.shared.defaultAutomation(for: $0) },
     saveAsPrompter: CaptureSaveAsPrompter.shared,
     tempCaptures: TempCaptureManager.shared
   )
@@ -36,8 +35,6 @@ final class PostCaptureActionHandler {
   let quickAccess: QuickAccessManaging
   private let fileAccess: SandboxFileAccessing
   private let screenshotPresetAutoApplier: ScreenshotPresetAutoApplier
-  /// The default after-capture automation for a capture type; `nil` runs the legacy matrix path.
-  private let defaultAutomation: ((CaptureType) -> Automation?)?
   /// After Capture "Ask where to save": the Save panel and the temp store it
   /// moves out of. `nil` never asks (tests that don't cover it).
   let saveAsPrompter: CaptureSaveAsPrompting?
@@ -48,7 +45,6 @@ final class PostCaptureActionHandler {
     quickAccess: QuickAccessManaging,
     fileAccess: SandboxFileAccessing,
     screenshotPresetAutoApplier: ScreenshotPresetAutoApplier,
-    defaultAutomation: ((CaptureType) -> Automation?)? = nil,
     saveAsPrompter: CaptureSaveAsPrompting? = nil,
     tempCaptures: TempCaptureMoving? = nil
   ) {
@@ -56,7 +52,6 @@ final class PostCaptureActionHandler {
     self.quickAccess = quickAccess
     self.fileAccess = fileAccess
     self.screenshotPresetAutoApplier = screenshotPresetAutoApplier
-    self.defaultAutomation = defaultAutomation
     self.saveAsPrompter = saveAsPrompter
     self.tempCaptures = tempCaptures
   }
@@ -74,22 +69,6 @@ final class PostCaptureActionHandler {
     pinToScreen: Bool = false,
     routing: PostCaptureRouting = .standard
   ) async -> QuickAccessItem? {
-    // A folder watch on the export folder must not fire on Snapzy's own capture.
-    AutomationFileOriginTracker.shared.markWritten([url])
-    if case .automation(let runID) = routing {
-      await AutomationRunner.shared.complete(runID: runID, capturedURLs: [url])
-      return nil
-    }
-
-    if let automation = defaultAutomation?(.screenshot) {
-      // Ask where to save runs first, so every step sees the final path.
-      let urls = await resolveAskedDestinations([url], automation: automation, type: .screenshot)
-      // The run adds the History entry itself.
-      let item = await runDefaultAutomation(automation, type: .screenshot, urls: urls, pinToScreen: pinToScreen)
-      AutomationEventMonitor.shared.captureSaved(type: .screenshot, urls: urls)
-      return item
-    }
-
     let quickAccessItem = await executeActions(
       for: .screenshot,
       url: url,
@@ -106,12 +85,6 @@ final class PostCaptureActionHandler {
   /// Execute post-capture actions for a batch of screenshots, such as
   /// fullscreen capture across multiple displays.
   func handleScreenshotCaptures(urls: [URL], routing: PostCaptureRouting = .standard) async {
-    AutomationFileOriginTracker.shared.markWritten(urls)
-    if case .automation(let runID) = routing {
-      await AutomationRunner.shared.complete(runID: runID, capturedURLs: urls)
-      return
-    }
-
     let validURLs = urls.filter { FileManager.default.fileExists(atPath: $0.path) }
     guard !validURLs.isEmpty else {
       DiagnosticLogger.shared.log(
@@ -125,13 +98,6 @@ final class PostCaptureActionHandler {
 
     guard validURLs.count > 1 else {
       await handleScreenshotCapture(url: validURLs[0])
-      return
-    }
-
-    if let automation = defaultAutomation?(.screenshot) {
-      let urls = await resolveAskedDestinations(validURLs, automation: automation, type: .screenshot)
-      await runDefaultAutomation(automation, type: .screenshot, urls: urls)
-      AutomationEventMonitor.shared.captureSaved(type: .screenshot, urls: urls)
       return
     }
 
@@ -245,19 +211,6 @@ final class PostCaptureActionHandler {
   /// Execute all enabled post-capture actions for a video recording
   /// - Parameter skipQuickAccess: When true, skip adding to QuickAccess (e.g. GIF flow already added it)
   func handleVideoCapture(url: URL, skipQuickAccess: Bool = false) async {
-    AutomationFileOriginTracker.shared.markWritten([url])
-    if let automation = defaultAutomation?(.recording) {
-      // `skipQuickAccess`: the GIF / studio card already shows the temp file.
-      let urls = await resolveAskedDestinations(
-        [url],
-        automation: automation,
-        type: .recording,
-        updatingCards: skipQuickAccess
-      )
-      await runDefaultAutomation(automation, type: .recording, urls: urls, skipQuickAccess: skipQuickAccess)
-      AutomationEventMonitor.shared.captureSaved(type: .recording, urls: urls)
-      return
-    }
     await executeActions(for: .recording, url: url, skipQuickAccess: skipQuickAccess)
 
     // Add to capture history
@@ -358,82 +311,6 @@ final class PostCaptureActionHandler {
 
   /// Chained task serializing off-main edited-capture clipboard writes.
   private var editedClipboardTask: Task<Void, Never>?
-
-  // MARK: - Default after-capture automation (milestone 6)
-
-  /// Runs the default automation on a standard capture. Returns the Quick
-  /// Access (or pinned) item the run created for the first file, if any.
-  @discardableResult
-  private func runDefaultAutomation(
-    _ automation: Automation,
-    type: CaptureType,
-    urls: [URL],
-    pinToScreen: Bool = false,
-    skipQuickAccess: Bool = false
-  ) async -> QuickAccessItem? {
-    let scopedAccess = urls.map { fileAccess.beginAccessingURL($0) }
-    defer { scopedAccess.forEach { $0.stop() } }
-
-    guard let firstURL = urls.first, FileManager.default.fileExists(atPath: firstURL.path) else {
-      DiagnosticLogger.shared.log(
-        .error,
-        .action,
-        "Post-capture actions skipped; file missing",
-        context: ["captureType": type.rawValue, "fileName": urls.first?.lastPathComponent ?? ""]
-      )
-      return nil
-    }
-
-    logParity(automation, type: type, pinToScreen: pinToScreen, skipQuickAccess: skipQuickAccess)
-    let environment = StandardCaptureRunEnvironment(
-      quickAccess: quickAccess,
-      prepare: { [weak self] url in self?.applyDefaultPreset(toScreenshot: url) }
-    )
-    await AutomationRunner.shared.runDefault(
-      automation,
-      type: type,
-      files: urls,
-      pinToScreen: pinToScreen,
-      skipQuickAccess: skipQuickAccess,
-      environment: environment
-    )
-    return environment.item(for: firstURL)
-  }
-
-  /// Dual-run diagnostics (one beta): what the legacy matrix handler would have
-  /// done vs. what the default automation runs. A plain default must match.
-  private func logParity(_ automation: Automation, type: CaptureType, pinToScreen: Bool, skipQuickAccess: Bool) {
-    var matrix: [AfterCaptureAction: Bool] = [:]
-    for action in AfterCaptureAction.allCases {
-      matrix[action] = preferences.isActionEnabled(action, for: type)
-    }
-    let legacy = AutomationSystemDefault.legacyEffects(
-      type: type,
-      matrix: matrix,
-      pinToScreen: pinToScreen,
-      skipQuickAccess: skipQuickAccess
-    )
-    let steps = AutomationSystemDefault.runtimeSteps(
-      automation.steps,
-      type: type,
-      pinToScreen: pinToScreen,
-      skipQuickAccess: skipQuickAccess
-    )
-    let actual = AutomationSystemDefault.effects(of: steps)
-    guard legacy != actual else { return }
-    // A custom pipeline differs on purpose; a simple one never should.
-    DiagnosticLogger.shared.log(
-      automation.isCustomizedSystemDefault ? .debug : .warning,
-      .action,
-      "After-capture parity mismatch",
-      context: [
-        "captureType": type.rawValue,
-        "legacy": legacy.map(\.rawValue).joined(separator: ","),
-        "automation": actual.map(\.rawValue).joined(separator: ","),
-        "custom": automation.isCustomizedSystemDefault ? "true" : "false",
-      ]
-    )
-  }
 
   // MARK: - Private
 

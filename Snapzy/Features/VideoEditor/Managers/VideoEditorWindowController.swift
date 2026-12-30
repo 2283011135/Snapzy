@@ -1309,13 +1309,7 @@ final class VideoEditorWindowController: NSWindowController, NSWindowDelegate {
           for: .recording,
           url: state.originalURL
         )
-        if offerPostExportUpload {
-          self.offerPostExportUpload(for: state.originalURL) { [weak self] in
-            self?.forceClose()
-          }
-        } else {
-          self.forceClose()
-        }
+        self.forceClose()
       } catch {
         if let preparedSource {
           VideoEditorSessionStore.shared.discardPreparedSourceSnapshot(preparedSource)
@@ -1394,7 +1388,6 @@ final class VideoEditorWindowController: NSWindowController, NSWindowDelegate {
 
         // Show exported file in Finder
         NSWorkspace.shared.activateFileViewerSelecting([outputURL])
-        offerPostExportUpload(for: outputURL) {}
       } catch {
         guard let self, !Task.isCancelled else { return }
         DiagnosticLogger.shared.logError(.export, error, "Video save as copy failed")
@@ -1573,75 +1566,6 @@ final class VideoEditorWindowController: NSWindowController, NSWindowDelegate {
   }
 
   // MARK: - Post-Export Cloud Upload Offer
-
-  private func offerPostExportUpload(for fileURL: URL, completion: @escaping () -> Void) {
-    guard CloudManager.shared.isConfigured,
-          QuickAccessActionConfigurationStore.shared.isEnabled(.uploadToCloud),
-          let window
-    else {
-      completion()
-      return
-    }
-
-    let alert = NSAlert()
-    alert.messageText = L10n.AnnotateUI.uploadToCloud
-    alert.informativeText = L10n.VideoEditor.uploadToCloudMessage
-    alert.alertStyle = .informational
-    alert.addButton(withTitle: L10n.AnnotateUI.uploadToCloud)
-    alert.addButton(withTitle: L10n.Common.cancel)
-
-    alert.beginSheetModal(for: window) { [weak self] response in
-      guard let self else {
-        completion()
-        return
-      }
-
-      if response == .alertFirstButtonReturn {
-        performPostExportUpload(fileURL: fileURL, completion: completion)
-      } else {
-        completion()
-      }
-    }
-  }
-
-  private func performPostExportUpload(fileURL: URL, completion: @escaping () -> Void) {
-    guard let state else {
-      completion()
-      return
-    }
-
-    let progressOperation: VideoEditorProgressOperation = .uploadToCloud
-    state.progressOperation = progressOperation
-    state.isExporting = true
-    state.exportProgress = 0.8
-    state.exportStatusMessage = progressOperation.initialStatusMessage
-
-    Task {
-      do {
-        let fileAccess = SandboxFileAccessManager.shared.beginAccessingURL(fileURL)
-        defer { fileAccess.stop() }
-
-        let result = try await CloudShareService.shared.upload(fileURL: fileURL)
-
-        // Store cloud link on pasteboard
-        ClipboardHelper.copyText(result.publicURL.absoluteString)
-
-        SoundManager.play("Pop")
-
-        // Sync with Quick Access item if linked
-        if let itemId = self.quickAccessItemID {
-          QuickAccessManager.shared.setCloudURL(id: itemId, url: result.publicURL, key: result.key)
-        }
-
-        state.isExporting = false
-        completion()
-      } catch {
-        state.isExporting = false
-        self.showExportError(error)
-        completion()
-      }
-    }
-  }
 
   private func forceClose() {
     state?.agentIfLoaded?.stop()

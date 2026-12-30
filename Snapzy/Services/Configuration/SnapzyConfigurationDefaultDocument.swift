@@ -21,7 +21,6 @@ enum SnapzyConfigurationDefaultDocument {
     writeRecording(&writer)
     writeQuickAccess(&writer)
     writeHistory(&writer)
-    writeCloud(&writer)
     writeAnnotate(&writer)
     writeShortcuts(&writer)
 
@@ -39,13 +38,6 @@ enum SnapzyConfigurationDefaultDocument {
     writer.value("start_at_login", false)
     writer.value("export_location", SandboxFileAccessManager.shared.defaultExportDirectory.path)
 
-    writer.section("updates")
-    writer.value("check_automatically", true)
-    writer.value("download_automatically", false)
-
-    writer.section("diagnostics")
-    writer.value("enabled", true)
-    writer.value("retention_days", LogCleanupScheduler.defaultRetentionDays)
   }
 
   private static func writeCapture(_ writer: inout SimpleTOMLWriter) {
@@ -196,18 +188,6 @@ enum SnapzyConfigurationDefaultDocument {
     writer.value("auto_clear_days", 0)
   }
 
-  private static func writeCloud(_ writer: inout SimpleTOMLWriter) {
-    writer.section("cloud")
-    writer.value("provider", CloudProviderType.awsS3.rawValue)
-    writer.value("bucket", "")
-    writer.value("region", "us-east-1")
-    writer.value("endpoint", "")
-    writer.value("custom_domain", "")
-    writer.value("expire_time", CloudExpireTime.day7.rawValue)
-    writer.value("share_link_style", CloudShareLinkStyle.defaultStyle.rawValue)
-    writer.value("uploads_window_position", CloudUploadFloatingPosition.defaultPosition.rawValue)
-  }
-
   private static func writeAnnotate(_ writer: inout SimpleTOMLWriter) {
     writer.section("annotate")
     writer.value("clipboard_image_open_behavior", AnnotateClipboardImageBehavior.ask.rawValue)
@@ -223,14 +203,6 @@ enum SnapzyConfigurationDefaultDocument {
     writer.value("measure_unit", MeasureUnit.points.rawValue)
     writer.value("measure_axis", MeasureAxis.both.rawValue)
 
-    writer.section("annotate.ai")
-    writer.value("provider", AgentProviderSelection.automatic.persistedValue)
-    writer.value("send_image", true)
-    writer.value("cli_timeout", AnnotateAgentAISettings.defaultCLITimeout)
-    for kind in AnnotateAgentCLIKind.allCases {
-      writer.value("\(kind.rawValue)_model", "")
-      writer.value("\(kind.rawValue)_effort", "")
-    }
   }
 
   private static func writeShortcuts(_ writer: inout SimpleTOMLWriter) {
@@ -347,7 +319,7 @@ enum SnapzyConfigurationDefaultDocument {
     case .delayedFullscreen: return nil
     case .annotate: return .defaultAnnotate
     case .videoEditor: return .defaultVideoEditor
-    case .cloudUploads: return .defaultCloudUploads
+    case .pinFromClipboard: return .defaultPinFromClipboard
     case .shortcutList: return .defaultShortcutList
     case .ocr: return .defaultOCR
     case .translate: return .defaultTranslate

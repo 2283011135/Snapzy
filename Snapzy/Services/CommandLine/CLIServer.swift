@@ -143,8 +143,6 @@ final class CLIServer {
     router.register(.recordArea, CLIRecordAreaHandler())
     router.register(.recordStop, CLIRecordStopHandler())
     router.register(.recordStatus, CLIRecordStatusHandler())
-    router.register(.automationList, CLIAutomationListHandler())
-    router.register(.automationRun, CLIAutomationRunHandler())
     registerAgentRoutes(&router)
     return router
   }
@@ -160,8 +158,6 @@ final class CLIServer {
   }
 
   private static func registerAgentRoutes(_ router: inout CLIRequestRouter) {
-    router.register(.agentTools, CLIAgentToolsHandler())
-    router.register(.agentCall, CLIAgentCallHandler())
   }
 
   private static func makeHello(bundleID: String) -> HelloResponse {

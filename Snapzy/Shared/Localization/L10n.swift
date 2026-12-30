@@ -763,10 +763,10 @@ nonisolated enum L10n {
       defaultValue: "Open Video Editor",
       comment: "Action title for opening the video editor"
     )
-    static let cloudUploads = string(
+    static let pinFromClipboard = string(
       "action.cloud-uploads",
-      defaultValue: "Cloud Uploads",
-      comment: "Action title for opening cloud uploads"
+      defaultValue: "贴图",
+      comment: "Action title for pinning clipboard image"
     )
     static let showShortcutList = string(
       "action.show-shortcut-list",
@@ -4609,10 +4609,10 @@ nonisolated enum L10n {
       defaultValue: "Open video editing tools",
       comment: "Description for video editor shortcut"
     )
-    static let cloudUploadsDescription = string(
+    static let pinFromClipboardDescription = string(
       "preferences-shortcuts.cloud-uploads-description",
-      defaultValue: "Toggle cloud upload history",
-      comment: "Description for cloud uploads shortcut"
+      defaultValue: "将剪贴板图片贴在屏幕上",
+      comment: "Description for pin-from-clipboard shortcut"
     )
     static let shortcutListDescription = string(
       "preferences-shortcuts.shortcut-list-description",

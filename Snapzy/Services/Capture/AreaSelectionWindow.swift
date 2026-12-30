@@ -1070,14 +1070,28 @@ final class AreaSelectionController: NSObject {
     }
   }
 
+  /// `,` / `.` during a screenshot selection open history replay.
+  private func isHistoryReplayEvent(_ event: NSEvent) -> Bool {
+    guard selectionMode == .screenshot else { return false }
+    guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty else { return false }
+    return event.keyCode == 43 || event.keyCode == 47
+  }
+
   private func isSessionKeyEvent(_ event: NSEvent) -> Bool {
     event.keyCode == 53 || isApplicationToggleEvent(event) || isFullDisplayToggleEvent(event)
-      || isRepeatAreaEvent(event)
+      || isRepeatAreaEvent(event) || isHistoryReplayEvent(event)
   }
 
   private func handleSessionKeyEvent(_ event: NSEvent) -> Bool {
     if event.keyCode == 53 { // Escape key
       cancelSelection()
+      return true
+    }
+
+    if isHistoryReplayEvent(event) {
+      let step = event.keyCode == 43 ? 1 : 0
+      cancelSelection()
+      ScreenshotReplayController.shared.present(initialStep: step)
       return true
     }
 

@@ -12,28 +12,11 @@ import Foundation
 extension PreferencesSearchEntry {
   /// Every searchable setting, in page order. Built on demand so it follows the app language.
   static func catalog() -> [PreferencesSearchEntry] {
-    general + menuBar + capture + annotate + ai + translate + quickAccess + screenMemory + history + shortcuts
-      + permissions + commandLine + cloud + advanced + about
+    general + menuBar + capture + annotate + translate + quickAccess + history + shortcuts
+      + permissions + commandLine + advanced + about
   }
 
   // MARK: - General
-
-  private static var screenMemory: [PreferencesSearchEntry] {
-    let capture = L10n.ScreenMemory.settingsSectionCapture
-    let cards = L10n.ScreenMemory.settingsSectionCards
-    return [
-      .init(.screenMemory, section: capture, title: L10n.ScreenMemory.settingsDefaultModeTitle,
-            detail: L10n.ScreenMemory.settingsDefaultModeDescription, keywords: ["memory", "image", "text", "ocr"]),
-      .init(.screenMemory, section: capture, title: L10n.ScreenMemory.settingsPillSideTitle,
-            detail: L10n.ScreenMemory.settingsPillSideDescription, keywords: ["pill", "crosshair", "left", "right"]),
-      .init(.screenMemory, section: capture, title: L10n.ScreenMemory.settingsShortcutTitle,
-            detail: L10n.ScreenMemory.settingsShortcutDescription, keywords: ["hotkey", "keyboard"]),
-      .init(.screenMemory, section: cards, title: L10n.ScreenMemory.settingsDefaultPaletteTitle,
-            detail: L10n.ScreenMemory.settingsDefaultPaletteDescription, keywords: ["color", "theme", "glass", "mint", "paper"]),
-      .init(.screenMemory, section: cards, title: L10n.ScreenMemory.settingsDefaultOpacityTitle,
-            detail: L10n.ScreenMemory.settingsDefaultOpacityDescription, keywords: ["transparency", "alpha", "floating"]),
-    ]
-  }
 
   private static var general: [PreferencesSearchEntry] {
     let startup = L10n.PreferencesGeneral.startupSection
@@ -41,8 +24,6 @@ extension PreferencesSearchEntry {
     let storage = L10n.PreferencesGeneral.storageSection
     let updates = L10n.PreferencesGeneral.updatesSection
     let help = L10n.PreferencesGeneral.helpSection
-    let bugReportAddress = CrashReportService.bugReportURL.absoluteString
-      .replacingOccurrences(of: "https://", with: "")
     return [
       .init(.general, section: startup, title: L10n.PreferencesGeneral.startAtLoginTitle,
             detail: L10n.PreferencesGeneral.startAtLoginDescription, keywords: ["boot", "launch", "autostart"]),
@@ -58,17 +39,6 @@ extension PreferencesSearchEntry {
             detail: L10n.PreferencesGeneral.liquidGlassDescription, keywords: ["blur", "transparency", "translucent"]),
       .init(.general, section: storage, title: L10n.PreferencesGeneral.saveLocationTitle,
             keywords: ["folder", "export", "directory", "path"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.checkAutomaticallyTitle,
-            detail: L10n.PreferencesGeneral.checkAutomaticallyDescription, keywords: ["updates", "sparkle"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.downloadAutomaticallyTitle,
-            detail: L10n.PreferencesGeneral.downloadAutomaticallyDescription, keywords: ["updates", "install"]),
-      .init(.general, section: updates, title: L10n.PreferencesGeneral.lastCheckedTitle,
-            keywords: ["updates"]),
-      .init(.general, section: help, title: L10n.PreferencesGeneral.restartOnboardingTitle,
-            detail: L10n.PreferencesGeneral.restartOnboardingDescription, keywords: ["welcome", "setup", "tutorial"]),
-      .init(.general, section: help, title: L10n.PreferencesGeneral.reportIssueTitle,
-            detail: L10n.PreferencesGeneral.reportIssueDescription(bugReportAddress),
-            keywords: ["bug", "feedback", "crash", "logs"]),
     ]
   }
 
@@ -91,8 +61,6 @@ extension PreferencesSearchEntry {
         }
     }
     entries += [
-      .init(.menuBar, section: L10n.PreferencesMenuBar.appSection,
-            title: MenuBarItemKind.checkForUpdates.settingsTitle, keywords: ["menu item"]),
       .init(.menuBar, section: nil, title: L10n.PreferencesMenuBar.resetButton,
             detail: L10n.PreferencesMenuBar.itemsDescription, keywords: ["menu items", "reorder"], anchored: false),
     ]
@@ -509,7 +477,7 @@ extension PreferencesSearchEntry {
                     ["editor"]),
       shortcutEntry(tools, L10n.Actions.openVideoEditor, L10n.PreferencesShortcuts.openVideoEditorDescription,
                     ["trim", "cut"]),
-      shortcutEntry(tools, L10n.Actions.cloudUploads, L10n.PreferencesShortcuts.cloudUploadsDescription,
+      shortcutEntry(tools, L10n.Actions.pinFromClipboard, L10n.PreferencesShortcuts.pinFromClipboardDescription,
                     ["s3", "r2"]),
       shortcutEntry(tools, L10n.Actions.pickColor, L10n.PreferencesShortcuts.pickColorDescription,
                     ["eyedropper", "hex"]),
@@ -613,33 +581,6 @@ extension PreferencesSearchEntry {
     ]
   }
 
-  private static var ai: [PreferencesSearchEntry] {
-    let provider = L10n.AnnotateAI.settingsProviderSection
-    let apple = L10n.AnnotateAI.settingsAppleSection
-    let endpoints = L10n.AnnotateAI.settingsEndpointsSection
-    let clis = L10n.AnnotateAI.settingsCLISection
-    let privacy = L10n.AnnotateAI.settingsPrivacySection
-    return [
-      .init(.ai, section: provider, title: L10n.AnnotateAI.settingsProviderTitle,
-            detail: L10n.AnnotateAI.settingsProviderDescription,
-            keywords: ["ask", "prompt", "provider", "llm", "agent"]),
-      .init(.ai, section: apple, title: L10n.AnnotateAI.settingsAppleStatusTitle,
-            keywords: ["apple intelligence", "on-device", "foundation models"]),
-      .init(.ai, section: endpoints, title: endpoints,
-            detail: L10n.AnnotateAI.settingsEndpointsFooter,
-            keywords: ["openai", "api", "llm", "tools", "vision", "ollama", "lm studio"], anchored: false),
-      .init(.ai, section: clis, title: clis,
-            detail: L10n.AnnotateAI.settingsCLIFooter,
-            keywords: ["claude code", "codex", "opencode", "mcp", "terminal"], anchored: false),
-      .init(.ai, section: privacy, title: L10n.AnnotateAI.settingsSendImageTitle,
-            detail: L10n.AnnotateAI.settingsSendImageDescription, keywords: ["screenshot", "privacy", "vision"]),
-      .init(.ai, section: privacy, title: L10n.AnnotateAI.settingsTimeoutTitle,
-            detail: L10n.AnnotateAI.settingsTimeoutDescription, keywords: ["timeout", "cli"]),
-      .init(.ai, section: privacy, title: L10n.AnnotateAI.settingsConsentTitle,
-            detail: L10n.AnnotateAI.settingsConsentDescription, keywords: ["consent", "permission", "privacy"]),
-    ]
-  }
-
   // MARK: - Command Line
 
   private static var commandLine: [PreferencesSearchEntry] {
@@ -653,67 +594,6 @@ extension PreferencesSearchEntry {
       .init(.commandLine, section: allowedApps, title: allowedApps,
             detail: L10n.CommandLine.allowedAppsDescription, keywords: ["cli", "approval", "revoke"],
             anchored: false),
-    ]
-  }
-
-  // MARK: - Cloud
-
-  private static var cloud: [PreferencesSearchEntry] {
-    let provider = L10n.CloudSettings.providerSection
-    let credentials = L10n.CloudSettings.credentialsSection
-    let storage = L10n.CloudSettings.storageSection
-    let expiration = L10n.CloudSettings.fileExpirationSection
-    let password = L10n.CloudSettings.protectionPasswordSection
-    let transfer = L10n.CloudSettings.transferSection
-    let googleCredentials = L10n.CloudSettings.googleCredentialsSection
-    let googleFolder = L10n.CloudSettings.googleFolderSection
-    let shareLinks = L10n.CloudSettings.shareLinksSection
-    let uploadsWindow = L10n.CloudSettings.uploadsWindowSection
-    return [
-      .init(.cloud, section: provider, title: L10n.CloudSettings.provider,
-            keywords: ["s3", "r2", "google drive", "aws", "imgbb", "custom uploader", "sharex", "sxcu"]),
-      .init(.cloud, section: provider, title: L10n.CloudSettings.edit,
-            keywords: ["cloud settings", "credentials"], anchored: false),
-      .init(.cloud, section: provider, title: L10n.CloudSettings.reset,
-            keywords: ["cloud settings", "disconnect", "remove"], anchored: false),
-      .init(.cloud, section: provider, title: L10n.Common.exportAction,
-            keywords: ["cloud credentials", "archive", "backup"], anchored: false),
-      .init(.cloud, section: transfer, title: L10n.CloudSettings.importEncryptedArchive,
-            detail: L10n.CloudSettings.importEncryptedArchiveDescription,
-            keywords: ["cloud credentials", "restore"], anchored: false),
-      .init(.cloud, section: credentials, title: L10n.CloudSettings.accessKeyID,
-            keywords: ["s3", "r2", "aws", "credentials"]),
-      .init(.cloud, section: credentials, title: L10n.CloudSettings.secretAccessKey,
-            keywords: ["s3", "r2", "aws", "credentials"]),
-      .init(.cloud, section: provider, title: L10n.CloudSettings.accessKey,
-            keywords: ["s3", "r2", "aws", "credentials"]),
-      .init(.cloud, section: storage, title: L10n.CloudSettings.bucketName,
-            keywords: ["s3", "r2"]),
-      .init(.cloud, section: storage, title: L10n.CloudSettings.region,
-            keywords: ["s3", "aws", "us-east-1"]),
-      .init(.cloud, section: storage, title: L10n.CloudSettings.endpoint,
-            keywords: ["s3", "r2", "url", "minio"]),
-      .init(.cloud, section: storage, title: L10n.CloudSettings.customDomain,
-            keywords: ["cdn", "url", "cname"]),
-      .init(.cloud, section: expiration, title: L10n.CloudSettings.expireTime,
-            keywords: ["lifecycle", "retention", "auto delete"]),
-      .init(.cloud, section: password, title: L10n.CloudSettings.password,
-            detail: L10n.CloudSettings.protectionRecommendation, keywords: ["protection", "lock", "encrypt"],
-            anchored: false),
-      .init(.cloud, section: googleCredentials, title: L10n.CloudSettings.googleClientId,
-            detail: L10n.CloudSettings.googleSetupGuide, keywords: ["google drive", "oauth"], anchored: false),
-      .init(.cloud, section: googleCredentials, title: L10n.CloudSettings.googleClientSecret,
-            keywords: ["google drive", "oauth"], anchored: false),
-      .init(.cloud, section: L10n.CloudSettings.imgbbCredentialsSection, title: L10n.CloudSettings.imgbbAPIKey,
-            detail: L10n.CloudSettings.imgbbPublicWarning, keywords: ["imgbb", "image host", "public link"],
-            anchored: false),
-      .init(.cloud, section: googleFolder, title: L10n.CloudSettings.googleFolderName,
-            detail: L10n.CloudSettings.googleFolderDescription, keywords: ["google drive"], anchored: false),
-      .init(.cloud, section: shareLinks, title: L10n.CloudSettings.shareLinkStyleTitle,
-            detail: L10n.CloudSettings.shareLinkStyleDescription,
-            keywords: ["share link", "url", "file name", "privacy"]),
-      .init(.cloud, section: uploadsWindow, title: L10n.CloudSettings.uploadsWindowPositionTitle,
-            detail: L10n.CloudSettings.uploadsWindowPositionDescription, keywords: ["upload progress", "placement"]),
     ]
   }
 

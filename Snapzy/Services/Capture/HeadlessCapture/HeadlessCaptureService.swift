@@ -182,7 +182,6 @@ final class HeadlessCaptureService {
 
   /// Onboarding done, screen unlocked, Screen Recording usable. Never prompts.
   func checkReadiness() async throws {
-    guard OnboardingFlowView.hasCompletedOnboarding else { throw HeadlessCaptureError.onboardingIncomplete }
     guard !Self.isScreenLocked else { throw HeadlessCaptureError.screenLocked }
 
     await captureManager.checkPermission()

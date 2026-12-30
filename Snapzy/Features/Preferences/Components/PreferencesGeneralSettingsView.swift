@@ -19,10 +19,6 @@ struct GeneralSettingsView: View {
   @State private var startAtLogin = LoginItemManager.isEnabled
   private let fileAccessManager = SandboxFileAccessManager.shared
 
-  private var updater: SPUUpdater {
-    UpdaterManager.shared.updater
-  }
-
   var body: some View {
     Form {
       Section(L10n.PreferencesGeneral.startupSection) {
@@ -83,62 +79,6 @@ struct GeneralSettingsView: View {
         }
       }
 
-      Section(L10n.PreferencesGeneral.updatesSection) {
-        SettingRow(title: L10n.PreferencesGeneral.checkAutomaticallyTitle, description: L10n.PreferencesGeneral.checkAutomaticallyDescription) {
-          Toggle("", isOn: Binding(
-            get: { updater.automaticallyChecksForUpdates },
-            set: {
-              updater.automaticallyChecksForUpdates = $0
-              SnapzyConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-            }
-          ))
-          .labelsHidden()
-        }
-
-        SettingRow(title: L10n.PreferencesGeneral.downloadAutomaticallyTitle, description: L10n.PreferencesGeneral.downloadAutomaticallyDescription) {
-          Toggle("", isOn: Binding(
-            get: { updater.automaticallyDownloadsUpdates },
-            set: {
-              updater.automaticallyDownloadsUpdates = $0
-              SnapzyConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-            }
-          ))
-          .labelsHidden()
-        }
-
-        SettingRow(title: L10n.PreferencesGeneral.lastCheckedTitle, description: nil) {
-          if let lastCheck = updater.lastUpdateCheckDate {
-            Text(lastCheck, style: .relative)
-              .font(.caption)
-              .foregroundColor(.secondary)
-          } else {
-            Text(L10n.PreferencesGeneral.never)
-              .font(.caption)
-              .foregroundColor(.secondary)
-          }
-        }
-      }
-
-      Section(L10n.PreferencesGeneral.helpSection) {
-        SettingRow(title: L10n.PreferencesGeneral.restartOnboardingTitle, description: L10n.PreferencesGeneral.restartOnboardingDescription) {
-          Button(L10n.PreferencesGeneral.restartButton) {
-            restartOnboarding()
-          }
-          .buttonStyle(.bordered)
-          .controlSize(.regular)
-        }
-
-        SettingRow(
-          title: L10n.PreferencesGeneral.reportIssueTitle,
-          description: L10n.PreferencesGeneral.reportIssueDescription(bugReportDisplayAddress)
-        ) {
-          Button(L10n.PreferencesGeneral.openReportPageButton) {
-            openBugReportPage()
-          }
-          .buttonStyle(.bordered)
-          .controlSize(.regular)
-        }
-      }
     }
     .formStyle(.grouped)
     .task {
@@ -181,25 +121,6 @@ struct GeneralSettingsView: View {
     }
   }
 
-  // MARK: - Onboarding
-
-  private func restartOnboarding() {
-    OnboardingFlowView.resetOnboarding()
-    NSApp.keyWindow?.close()
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-      NotificationCenter.default.post(name: .showOnboarding, object: nil)
-    }
-  }
-
-  // MARK: - Help
-
-  private var bugReportDisplayAddress: String {
-    CrashReportService.bugReportURL.absoluteString.replacingOccurrences(of: "https://", with: "")
-  }
-
-  private func openBugReportPage() {
-    NSWorkspace.shared.open(CrashReportService.bugReportURL)
-  }
 }
 
 #Preview {

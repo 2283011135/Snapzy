@@ -34,9 +34,6 @@ enum MenuBarItemKind: String, CaseIterable {
   case captureObjectCutout
   case captureDelayed
   case captureDelayedFullscreen
-  case screenMemory
-  /// Submenu of automations marked "Show in menu bar"; hidden when there are none.
-  case automations
 
   // Recording
   case recordScreen
@@ -48,25 +45,20 @@ enum MenuBarItemKind: String, CaseIterable {
   case pickColor
   case measureScreen
   case editVideo
-  case cloudUploads
+  case pinFromClipboard
   case openHistory
   case shortcutList
-
-  // App (fixed position, hideable only)
-  case checkForUpdates
 
   var group: MenuBarItemGroup? {
     switch self {
     case .allInOne, .captureArea, .captureAreaAnnotate, .captureApplication, .captureFullscreen,
          .captureActiveWindow, .scrollingCapture, .captureOCR, .captureTranslate, .captureSmartElement,
-         .captureObjectCutout, .captureDelayed, .captureDelayedFullscreen, .screenMemory, .automations:
+         .captureObjectCutout, .captureDelayed, .captureDelayedFullscreen:
       return .capture
     case .recordScreen, .recordApplication:
       return .recording
-    case .openAnnotate, .combineImages, .pickColor, .measureScreen, .editVideo, .cloudUploads, .openHistory, .shortcutList:
+    case .openAnnotate, .combineImages, .pickColor, .measureScreen, .editVideo, .pinFromClipboard, .openHistory, .shortcutList:
       return .tools
-    case .checkForUpdates:
-      return nil
     }
   }
 
@@ -74,7 +66,7 @@ enum MenuBarItemKind: String, CaseIterable {
   var isCustomizable: Bool { group != nil }
 
   /// Items the user can hide but not move from their default position.
-  var isHideableOnly: Bool { self == .checkForUpdates }
+  var isHideableOnly: Bool { false }
 
   /// Title shown in the settings list. Reuses the same L10n keys as the menu.
   var settingsTitle: String {
@@ -92,8 +84,6 @@ enum MenuBarItemKind: String, CaseIterable {
     case .captureObjectCutout: return GlobalShortcutKind.objectCutout.displayName
     case .captureDelayed: return L10n.Actions.captureDelayed
     case .captureDelayedFullscreen: return L10n.Actions.captureDelayedFullscreen
-    case .screenMemory: return L10n.ScreenMemory.title
-    case .automations: return L10n.Automations.menuTitle
     case .recordScreen: return L10n.Menu.recordScreen
     case .recordApplication: return L10n.PreferencesShortcuts.applicationRecordingTitle
     case .openAnnotate: return L10n.Actions.openAnnotate
@@ -101,10 +91,9 @@ enum MenuBarItemKind: String, CaseIterable {
     case .pickColor: return L10n.Actions.pickColor
     case .measureScreen: return L10n.Actions.measureScreen
     case .editVideo: return L10n.Menu.editVideo
-    case .cloudUploads: return L10n.Actions.cloudUploads
+    case .pinFromClipboard: return L10n.Actions.pinFromClipboard
     case .openHistory: return L10n.Actions.openHistory
     case .shortcutList: return L10n.Menu.keyboardShortcuts
-    case .checkForUpdates: return L10n.Menu.checkForUpdates
     }
   }
 
@@ -124,8 +113,6 @@ enum MenuBarItemKind: String, CaseIterable {
     case .captureObjectCutout: return "person.crop.rectangle"
     case .captureDelayed: return "timer"
     case .captureDelayedFullscreen: return "display"
-    case .screenMemory: return "rectangle.stack"
-    case .automations: return "bolt"
     case .recordScreen: return "record.circle"
     case .recordApplication: return "square.on.square"
     case .openAnnotate: return "pencil.and.outline"
@@ -133,10 +120,9 @@ enum MenuBarItemKind: String, CaseIterable {
     case .pickColor: return "eyedropper"
     case .measureScreen: return "ruler"
     case .editVideo: return "film"
-    case .cloudUploads: return "icloud.and.arrow.up"
+    case .pinFromClipboard: return "pin"
     case .openHistory: return "clock.arrow.circlepath"
     case .shortcutList: return "list.bullet.rectangle"
-    case .checkForUpdates: return "arrow.triangle.2.circlepath"
     }
   }
 

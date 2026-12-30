@@ -339,15 +339,11 @@ extension PreferencesTab {
     case .general: return .graphite
     case .capture: return .blue
     case .quickAccess: return PreferencesIconTint(hue: 262)
-    case .screenMemory: return PreferencesIconTint(hue: 154, saturation: 0.62)
     case .shortcuts: return .periwinkle
-    case .automations: return PreferencesIconTint(hue: 52, saturation: 0.8)
     case .annotate: return PreferencesIconTint(hue: 350)
-    case .ai: return PreferencesIconTint(hue: 282, saturation: 0.55)
     case .translate: return PreferencesIconTint(hue: 150, saturation: 0.6)
     case .history: return PreferencesIconTint(hue: 40, saturation: 0.66)
     case .menuBar: return PreferencesIconTint(hue: 174)
-    case .cloud: return PreferencesIconTint(hue: 198)
     case .permissions: return PreferencesIconTint(hue: 18, saturation: 0.64)
     case .commandLine: return PreferencesIconTint(hue: 305, saturation: 0.5)
     case .advanced: return .graphite

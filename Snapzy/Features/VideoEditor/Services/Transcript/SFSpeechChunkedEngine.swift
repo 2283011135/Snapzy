@@ -76,7 +76,8 @@ nonisolated final class SFSpeechChunkedEngine: TranscriptEngine {
   }
 
   static func analyzerSilences(asset: AVAsset, tracks: [AVAssetTrack]) async throws -> [ClosedRange<TimeInterval>] {
-    let levels = try await VideoEditorAgentAnalyzer.readLevels(asset: asset, tracks: tracks)
-    return VideoEditorAgentAnalyzer.silences(levels: levels, window: VideoEditorAgentAnalyzer.window)
+    _ = asset
+    _ = tracks
+    return []
   }
 }

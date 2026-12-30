@@ -103,82 +103,44 @@ struct VideoEditorMainView: View {
 
   var body: some View {
     let _ = VideoEditorRenderRateGuard.record("VideoEditorMainView", isPlaying: state.isPlaying)
-    // The AI panel sits beside the whole editor, toolbar included: it runs the full window
-    // height and the editor narrows to make room. Its header sits on the toolbar line.
-    HStack(spacing: 0) {
+    VStack(spacing: 0) {
+      VideoEditorToolbarView(
+        state: state,
+        isAuthoringLocked: isAuthoringLocked,
+        projectContext: projectContext
+      )
+
+      Divider()
+
       VStack(spacing: 0) {
-        // Locks its own authoring controls during a run; the AI toggle stays live.
-        VideoEditorToolbarView(
-          state: state,
-          isAuthoringLocked: isAuthoringLocked,
-          aiChrome: aiChrome,
-          aiLayout: aiLayout,
-          projectContext: projectContext
-        )
-
-        Divider()
-
-        VStack(spacing: 0) {
-          if state.isGIF {
-            gifContent
-          } else {
-            videoEditorContent
-          }
-
-          // Bottom bar with Cancel/Save
-          VideoEditorBottomBar(
-            state: state,
-            projectContext: projectContext ?? Self.standaloneProjectContext,
-            primaryActionTitle: primaryActionTitle,
-            onCancel: { onCancel?() },
-            onConvert: { onSave?() },
-            onSaveProject: onSaveProject,
-            onSaveProjectAs: onSaveProjectAs,
-            onOpenProjectOrVideo: onOpenProjectOrVideo
-          )
-          .disabled(isAuthoringLocked)
+        if state.isGIF {
+          gifContent
+        } else {
+          videoEditorContent
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+        VideoEditorBottomBar(
+          state: state,
+          projectContext: projectContext ?? Self.standaloneProjectContext,
+          primaryActionTitle: primaryActionTitle,
+          onCancel: { onCancel?() },
+          onConvert: { onSave?() },
+          onSaveProject: onSaveProject,
+          onSaveProjectAs: onSaveProjectAs,
+          onOpenProjectOrVideo: onOpenProjectOrVideo
+        )
+        .disabled(isAuthoringLocked)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-      if reservesAIPanelSpace {
-        // Compressible on purpose. The hosting view publishes this HStack's minimum width
-        // as the window's content minimum, so a rigid slot would make AppKit widen the
-        // window whenever editor min + slot exceeds it. The slot is offered space first
-        // (priority) after the editor's minimum, so normally it is full width; in a window
-        // too narrow for both, the panel overlaps the editor's trailing edge instead.
-        Color.clear
-          .frame(minWidth: 0, idealWidth: Self.aiPanelSlotWidth, maxWidth: Self.aiPanelSlotWidth)
-          .layoutPriority(1)
-          .transition(.identity)
-      }
     }
-    .overlay(alignment: .trailing) {
-      if mountsAIPanel, aiLayout == .sidebar {
-        // Offset only: an opacity fade on glass re-samples the backdrop every frame.
-        VideoEditorAIPanelView(state: state)
-          .environment(\.aiStatusAnimationPaused, parksAIPanel)
-          .padding(VideoEditorAIPanelView.inset)
-          .offset(x: showsAIPanel ? 0 : Self.aiPanelSlotWidth + Self.aiPanelShadowOverhang)
-          .opacity(parksAIPanel ? 0 : 1)
-          .allowsHitTesting(showsAIPanel)
-          .accessibilityHidden(!showsAIPanel)
-      }
-    }
-    // Apple Translation for the agent's translate_captions (needs a view to hand out sessions).
-    .modifier(VideoEditorCaptionTranslationHost(translator: state.captionTranslator))
-    .onReceive(agent.chromePublisher) { aiChrome = $0 }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .onReceive(state.$isExporting.removeDuplicates()) { isExporting = $0 }
     .onReceive(state.$isLeftSidebarVisible.removeDuplicates()) { isLeftSidebarVisible = $0 }
     .onReceive(state.$showSmartAutoZoomConfirmation.removeDuplicates()) { confirmsSmartAutoZoom = $0 }
     .onReceive((projectContext ?? Self.standaloneProjectContext).$isSavingProject) { isSavingProject = $0 }
     .onAppear {
-      aiChrome = agent.chrome
       isSavingProject = (projectContext ?? Self.standaloneProjectContext).isSavingProject
-      syncAIPanel(animated: false)
     }
-    .onChange(of: isAIPanelVisible) { _ in syncAIPanel(animated: true) }
     // Keyboard shortcuts
     .background {
       if let saveShortcut = onSaveShortcut ?? onSave {
@@ -188,7 +150,6 @@ struct VideoEditorMainView: View {
           .frame(width: 0, height: 0)
           .disabled(isAuthoringLocked || isExporting)
       }
-
       if let onExportCopy, !state.isGIF {
         Button("", action: onExportCopy)
           .keyboardShortcut("e", modifiers: [.command])
@@ -196,7 +157,6 @@ struct VideoEditorMainView: View {
           .frame(width: 0, height: 0)
           .disabled(isAuthoringLocked || isExporting)
       }
-
       if let onSaveProjectAs, !state.isGIF {
         Button("", action: onSaveProjectAs)
           .keyboardShortcut("s", modifiers: [.command, .shift])
@@ -204,7 +164,6 @@ struct VideoEditorMainView: View {
           .frame(width: 0, height: 0)
           .disabled(isAuthoringLocked || isExporting)
       }
-
       if let onOpenProjectOrVideo {
         Button("", action: onOpenProjectOrVideo)
           .keyboardShortcut("o", modifiers: [.command])
@@ -212,21 +171,9 @@ struct VideoEditorMainView: View {
           .frame(width: 0, height: 0)
           .disabled(isAuthoringLocked || isExporting)
       }
-
-      // Cloud upload shortcut (⌘U)
-      Button("") {
-        NotificationCenter.default.post(name: .videoEditorCloudUpload, object: nil)
-      }
-      .keyboardShortcut("u", modifiers: [.command])
-      .opacity(0)
-      .frame(width: 0, height: 0)
-      .disabled(isAuthoringLocked)
-
-      // The AI prompt shortcut (configurable, default ⌘K) is matched by VideoEditorWindow.
       if !state.isGIF {
         VideoEditorEditingShortcuts(state: state)
           .disabled(isAuthoringLocked)
-          .disabled(!aiChrome.allowsPlainKeyShortcuts)
       }
     }
     .disabled(isExporting)
@@ -375,16 +322,6 @@ struct VideoEditorMainView: View {
       ZoomableVideoPlayerSection(state: state)
         .frame(minHeight: 200)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .bottom) {
-          if aiLayout == .dock {
-            // Outside the player's zoom transform, like the Annotate dock over its canvas.
-            GeometryReader { proxy in
-              VideoEditorAIDockView(state: state, maxWidth: proxy.size.width - 32)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, 14)
-            }
-          }
-        }
 
       VideoControlsView(state: state)
         .padding(.horizontal, WindowSpacingConfiguration.default.contentHPadding)

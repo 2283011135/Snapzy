@@ -23,13 +23,8 @@ enum SnapzyConfigurationExporter {
     writeRecording(&writer, defaults: defaults)
     writeQuickAccess(&writer, defaults: defaults)
     writeHistory(&writer, defaults: defaults)
-    writeCloud(&writer, defaults: defaults)
     writeAnnotate(&writer, defaults: defaults)
     writeShortcuts(&writer)
-    // A default after-capture pipeline the `capture.after.*` keys can't express
-    // is written as an automation too (milestone 6); simple ones stay keys only.
-    let customDefaults = AutomationStore.shared.systemAutomations.filter(\.isCustomizedSystemDefault)
-    SnapzyConfigurationAutomationsCodec.write(AutomationStore.shared.automations + customDefaults, to: &writer)
 
     return writer.output
   }
@@ -46,19 +41,6 @@ enum SnapzyConfigurationExporter {
     writer.value("start_at_login", LoginItemManager.isEnabled)
     writer.value("export_location", SnapzyConfigurationPaths.collapsingHomePath(SandboxFileAccessManager.shared.exportLocationPath))
 
-    writer.section("updates")
-    let updater = UpdaterManager.shared.updater
-    writer.value("check_automatically", updater.automaticallyChecksForUpdates)
-    writer.value("download_automatically", updater.automaticallyDownloadsUpdates)
-    writer.value("channel", UpdaterManager.channel.rawValue)
-
-    writer.section("diagnostics")
-    writer.value("enabled", defaults.object(forKey: PreferencesKeys.diagnosticsEnabled) as? Bool ?? true)
-    writer.value(
-      "retention_days",
-      defaults.object(forKey: PreferencesKeys.diagnosticsRetentionDays) as? Int
-        ?? LogCleanupScheduler.defaultRetentionDays
-    )
   }
 
   private static func writeMenuBar(_ writer: inout SimpleTOMLWriter) {
@@ -243,30 +225,6 @@ enum SnapzyConfigurationExporter {
     writer.value("auto_clear_days", manager.autoClearDays)
   }
 
-  private static func writeCloud(_ writer: inout SimpleTOMLWriter, defaults: UserDefaults) {
-    writer.section("cloud")
-    let providerRaw = defaults.string(forKey: PreferencesKeys.cloudProviderType) ?? CloudProviderType.awsS3.rawValue
-    writer.value("provider", providerRaw)
-
-    if providerRaw == CloudProviderType.googleDrive.rawValue {
-      writer.value("folder_name", defaults.string(forKey: PreferencesKeys.cloudBucket) ?? "Snapzy")
-    } else if providerRaw == CloudProviderType.customHTTP.rawValue {
-      // The uploader definitions stay on this Mac (Settings → Cloud); only the choice syncs.
-      writer.value("custom_uploader", defaults.string(forKey: PreferencesKeys.cloudCustomUploaderID) ?? "")
-    } else if providerRaw == CloudProviderType.imgbb.rawValue {
-      // The imgbb API key stays in the Keychain; only the expiration is portable.
-      writer.value("expire_time", defaults.string(forKey: PreferencesKeys.cloudExpireTime) ?? CloudExpireTime.day7.rawValue)
-    } else {
-      writer.value("bucket", defaults.string(forKey: PreferencesKeys.cloudBucket) ?? "")
-      writer.value("region", defaults.string(forKey: PreferencesKeys.cloudRegion) ?? "us-east-1")
-      writer.value("endpoint", defaults.string(forKey: PreferencesKeys.cloudEndpoint) ?? "")
-      writer.value("custom_domain", defaults.string(forKey: PreferencesKeys.cloudCustomDomain) ?? "")
-      writer.value("expire_time", defaults.string(forKey: PreferencesKeys.cloudExpireTime) ?? CloudExpireTime.day7.rawValue)
-      writer.value("share_link_style", CloudShareLinkStyle.stored(userDefaults: defaults).rawValue)
-    }
-    writer.value("uploads_window_position", CloudUploadFloatingPosition.stored(userDefaults: defaults).rawValue)
-  }
-
   private static func writeAnnotate(_ writer: inout SimpleTOMLWriter, defaults: UserDefaults) {
     writer.section("annotate")
     writer.value("clipboard_image_open_behavior", AnnotateClipboardImageBehavior.stored(userDefaults: defaults).rawValue)
@@ -297,16 +255,6 @@ enum SnapzyConfigurationExporter {
         ?? MeasureAxis.both.rawValue
     )
 
-    writer.section("annotate.ai")
-    writer.value("provider", AgentProviderSelection(
-      persistedValue: defaults.string(forKey: PreferencesKeys.annotateAgentProvider)
-    ).persistedValue)
-    writer.value("send_image", defaults.boolValue(PreferencesKeys.annotateAgentSendImage, default: true))
-    writer.value("cli_timeout", AnnotateAgentAISettings.cliTimeout(defaults: defaults))
-    for kind in AnnotateAgentCLIKind.allCases {
-      writer.value("\(kind.rawValue)_model", defaults.string(forKey: kind.modelDefaultsKey) ?? "")
-      writer.value("\(kind.rawValue)_effort", defaults.string(forKey: kind.effortDefaultsKey) ?? "")
-    }
   }
 
   private static func language(defaults: UserDefaults) -> String {
@@ -335,7 +283,7 @@ enum SnapzyConfigurationExporter {
     writer.value("quick_access", manager.isActionEnabled(.showQuickAccess, for: type))
     writer.value("copy_file", manager.isActionEnabled(.copyFile, for: type))
     writer.value("open_annotate", manager.isActionEnabled(.openAnnotate, for: type))
-    writer.value("ask_save_as", AutomationStore.shared.isAskSaveLocationEnabled(for: type))
+    writer.value("ask_save_as", false)
   }
 
   /// Deterministic JSON of the stored custom OCR endpoints for TOML export.

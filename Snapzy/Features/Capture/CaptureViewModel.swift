@@ -463,10 +463,8 @@ final class ScreenCaptureViewModel: ObservableObject, KeyboardShortcutDelegate {
       AnnotateManager.shared.openEmptyAnnotation()
     case .openVideoEditor:
       VideoEditorManager.shared.openEmptyEditor()
-    case .openCloudUploads:
-      if CloudUploadHistoryWindowController.shared.toggleWindow() {
-        NSApp.activate(ignoringOtherApps: true)
-      }
+    case .openPinFromClipboard:
+      ClipboardPinService.pinFromClipboard()
     case .openShortcutList:
       ShortcutOverlayManager.shared.toggle()
     case .openHistory:
@@ -727,11 +725,7 @@ final class ScreenCaptureViewModel: ObservableObject, KeyboardShortcutDelegate {
 
   /// Hotkey trigger. Rejections stay silent (logged by the launcher) so a
   /// shortcut pressed mid-capture never shows a toast.
-  func runAutomation(id: UUID) {
-    Task {
-      _ = await AutomationLauncher.shared.launch(.id(id), invocation: .hotkey)
-    }
-  }
+  func runAutomation(id: UUID) {}
 
   func captureArea(routing: PostCaptureRouting = .standard) {
     startAreaCapture(initialInteractionMode: .manualRegion, routing: routing)
@@ -3438,43 +3432,5 @@ final class ScreenCaptureViewModel: ObservableObject, KeyboardShortcutDelegate {
       style: .error,
       position: .bottomCenter
     )
-  }
-}
-
-// MARK: - Automation capture seam
-
-extension ScreenCaptureViewModel: AutomationCaptureStarting {
-  func automationCaptureBlocker() -> AutomationLaunchRejection? {
-    guard hasPermission else {
-      requestPermission()
-      return .permissionRequired
-    }
-    guard !isAreaSelectionActive, !isCapturing,
-          !RecordingCoordinator.shared.isActive, !ScreenRecordingManager.shared.isActive,
-          !ScrollingCaptureCoordinator.shared.isActive
-    else {
-      return .captureInProgress
-    }
-    return nil
-  }
-
-  /// The saved file comes back to `AutomationRunner` through `PostCaptureRouting.automation`.
-  func startAutomationCapture(spec: AutomationCaptureSpec, routing: PostCaptureRouting) {
-    switch spec.mode {
-    case .area:
-      captureArea(routing: routing)
-    case .applicationWindow:
-      captureApplication(routing: routing)
-    case .fullscreen:
-      captureFullscreen(routing: routing)
-    case .activeWindow:
-      captureActiveWindow(routing: routing)
-    case .recordingArea:
-      startRecordingFlow(initialInteractionMode: .manualRegion, routing: routing)
-    case .recordingWindow:
-      startRecordingFlow(initialInteractionMode: .applicationWindow, routing: routing)
-    case .scrolling:
-      captureScrolling(routing: routing)
-    }
   }
 }

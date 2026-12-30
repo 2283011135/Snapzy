@@ -170,14 +170,6 @@ struct MenuBarSettingsPreview: View {
         menuSeparator
       }
 
-      if !store.isHidden(.checkForUpdates) {
-        menuRow(
-          id: MenuBarItemKind.checkForUpdates.rawValue,
-          symbol: MenuBarItemKind.checkForUpdates.systemImage,
-          title: MenuBarItemKind.checkForUpdates.settingsTitle,
-          shortcut: nil
-        )
-      }
       menuRow(id: "preferences", symbol: "gear", title: L10n.Menu.preferences, shortcut: "⌘,")
       menuRow(
         id: "onboarding",
@@ -291,16 +283,15 @@ struct MenuBarSettingsPreview: View {
     case .captureObjectCutout: return .objectCutout
     case .captureDelayed: return .delayedCapture
     case .captureDelayedFullscreen: return .delayedFullscreen
-    case .screenMemory: return .screenMemory
     case .recordScreen: return .recording
     case .openAnnotate: return .annotate
     case .pickColor: return .pickColor
     case .measureScreen: return .measureScreen
     case .editVideo: return .videoEditor
-    case .cloudUploads: return .cloudUploads
+    case .pinFromClipboard: return .pinFromClipboard
     case .openHistory: return .history
     case .shortcutList: return .shortcutList
-    case .captureApplication, .recordApplication, .combineImages, .checkForUpdates, .automations:
+    case .captureApplication, .recordApplication, .combineImages:
       return nil
     }
   }

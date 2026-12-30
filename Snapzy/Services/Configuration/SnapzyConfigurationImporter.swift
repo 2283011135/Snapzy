@@ -38,7 +38,6 @@ enum SnapzyConfigurationImporter {
 
     preparedImport.mutations.forEach { $0() }
     KeyboardShortcutManager.shared.refreshShortcutRegistration()
-    CloudManager.shared.reloadStateFromDefaults()
     // Guard mirrors the AppStatusBarController pattern: shared stores track
     // the standard defaults only; skipping avoids pruning real user state
     // when tests import into isolated defaults.
@@ -78,27 +77,10 @@ enum SnapzyConfigurationImporter {
     collectRecording(&reader, defaults: defaults, mutations: &mutations)
     collectQuickAccess(&reader, defaults: defaults, mutations: &mutations)
     collectHistory(&reader, defaults: defaults, mutations: &mutations)
-    collectCloud(&reader, defaults: defaults, mutations: &mutations)
     collectAnnotate(&reader, defaults: defaults, mutations: &mutations)
     collectShortcuts(&reader, mutations: &mutations)
-    collectAutomations(&reader, defaults: defaults, mutations: &mutations)
 
     return PreparedImport(issues: reader.issues, mutations: mutations)
-  }
-
-  private static func collectAutomations(
-    _ reader: inout SnapzyConfigurationReader,
-    defaults: UserDefaults,
-    mutations: inout [() -> Void]
-  ) {
-    let result = SnapzyConfigurationAutomationsCodec.parse(reader.document)
-    result.warnings.forEach { reader.warning($0) }
-    // AutomationStore tracks the standard defaults only; tests importing into
-    // isolated defaults must not rewrite the user's automations.
-    guard let automations = result.automations, defaults == UserDefaults.standard else { return }
-    mutations.append {
-      AutomationStore.shared.replaceAll(automations)
-    }
   }
 
   private static func validateSchema(_ reader: inout SnapzyConfigurationReader) {
@@ -152,21 +134,6 @@ enum SnapzyConfigurationImporter {
     }
     if let exportLocation = reader.string("general", "export_location") {
       mutations.append { defaults.set(expandedPath(exportLocation), forKey: PreferencesKeys.exportLocation) }
-    }
-    collectBool(&reader, "updates", "check_automatically", mutations: &mutations) {
-      UpdaterManager.shared.updater.automaticallyChecksForUpdates = $0
-    }
-    collectBool(&reader, "updates", "download_automatically", mutations: &mutations) {
-      UpdaterManager.shared.updater.automaticallyDownloadsUpdates = $0
-    }
-    collectEnumString(&reader, "updates", "channel", allowed: UpdateChannel.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.updateChannel)
-    }
-    collectBool(&reader, "diagnostics", "enabled", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.diagnosticsEnabled)
-    }
-    collectInt(&reader, "diagnostics", "retention_days", range: LogCleanupScheduler.retentionDaysRange, mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.diagnosticsRetentionDays)
     }
   }
 
@@ -711,48 +678,6 @@ enum SnapzyConfigurationImporter {
     }
   }
 
-  private static func collectCloud(
-    _ reader: inout SnapzyConfigurationReader,
-    defaults: UserDefaults,
-    mutations: inout [() -> Void]
-  ) {
-    collectEnumString(&reader, "cloud", "provider", allowed: CloudProviderType.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudProviderType)
-    }
-    collectString(&reader, "cloud", "bucket", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudBucket)
-    }
-    collectString(&reader, "cloud", "folder_name", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudBucket)
-    }
-    collectString(&reader, "cloud", "region", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudRegion)
-    }
-    collectString(&reader, "cloud", "endpoint", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudEndpoint)
-    }
-    collectString(&reader, "cloud", "custom_domain", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudCustomDomain)
-    }
-    collectEnumString(&reader, "cloud", "expire_time", allowed: CloudExpireTime.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudExpireTime)
-    }
-    collectEnumString(&reader, "cloud", "share_link_style", allowed: CloudShareLinkStyle.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudShareLinkStyle)
-    }
-    collectEnumString(&reader, "cloud", "uploads_window_position", allowed: CloudUploadFloatingPosition.allCases.map(\.rawValue), mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.cloudUploadsFloatingPosition)
-    }
-    // Only which custom uploader is active; definitions are never imported.
-    collectString(&reader, "cloud", "custom_uploader", mutations: &mutations) { raw in
-      guard let id = UUID(uuidString: raw) else {
-        if raw.isEmpty { defaults.removeObject(forKey: PreferencesKeys.cloudCustomUploaderID) }
-        return
-      }
-      defaults.set(id.uuidString, forKey: PreferencesKeys.cloudCustomUploaderID)
-    }
-  }
-
   private static func collectAnnotate(
     _ reader: inout SnapzyConfigurationReader,
     defaults: UserDefaults,
@@ -796,34 +721,6 @@ enum SnapzyConfigurationImporter {
     }
     collectEnumString(&reader, "annotate", "measure_axis", allowed: MeasureAxis.allCases.map(\.rawValue), mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.annotateMeasureAxis)
-    }
-    collectString(&reader, "annotate", "ai", "provider", mutations: &mutations) {
-      // Unknown or malformed values read as automatic, like a removed endpoint.
-      defaults.set(AgentProviderSelection(persistedValue: $0).persistedValue, forKey: PreferencesKeys.annotateAgentProvider)
-    }
-    collectBool(&reader, "annotate", "ai", "send_image", mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.annotateAgentSendImage)
-    }
-    collectDouble(&reader, "annotate", "ai", "cli_timeout", range: AnnotateAgentAISettings.cliTimeoutRange, mutations: &mutations) {
-      defaults.set($0, forKey: PreferencesKeys.annotateAgentCLITimeout)
-    }
-    for kind in AnnotateAgentCLIKind.allCases {
-      collectString(&reader, "annotate", "ai", "\(kind.rawValue)_model", mutations: &mutations) {
-        let model = $0.trimmingCharacters(in: .whitespacesAndNewlines)
-        if model.isEmpty {
-          defaults.removeObject(forKey: kind.modelDefaultsKey)
-        } else {
-          defaults.set(model, forKey: kind.modelDefaultsKey)
-        }
-      }
-      collectString(&reader, "annotate", "ai", "\(kind.rawValue)_effort", mutations: &mutations) {
-        let effort = $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if effort.isEmpty {
-          defaults.removeObject(forKey: kind.effortDefaultsKey)
-        } else {
-          defaults.set(effort, forKey: kind.effortDefaultsKey)
-        }
-      }
     }
   }
 
@@ -897,12 +794,6 @@ enum SnapzyConfigurationImporter {
       reader.warning(
         "capture.after.\(type.rawValue).save and ask_save_as can't both be true; ask_save_as wins and save is turned off"
       )
-    }
-    // AutomationStore tracks the standard defaults only; tests importing into
-    // isolated defaults must not rewrite the user's after-capture settings.
-    collectBool(&reader, "capture", "after", type.rawValue, "ask_save_as", mutations: &mutations) {
-      guard defaults == UserDefaults.standard else { return }
-      AutomationStore.shared.setAskSaveLocation($0, for: type)
     }
   }
 
