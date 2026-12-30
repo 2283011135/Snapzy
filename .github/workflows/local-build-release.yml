@@ -1,0 +1,92 @@
+name: Local Build & Release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing tag to attach the DMG to (e.g. v2.4.0-local.1)'
+        required: false
+        type: string
+
+concurrency:
+  group: local-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.2'
+
+      - name: Reset SwiftPM artifact cache
+        run: rm -rf "$HOME/Library/Caches/org.swift.swiftpm/artifacts"
+
+      - name: Build archive (arm64)
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project Snapzy.xcodeproj \
+            -scheme Snapzy \
+            -configuration Release \
+            -archivePath build/Snapzy-arm64.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            > build/archive.log 2>&1 || { grep -E "error:|warning: .*deprecated" build/archive.log | head -120; tail -60 build/archive.log; exit 1; }
+          tail -15 build/archive.log
+
+      - name: Package DMG
+        id: pkg
+        run: |
+          set -euo pipefail
+          APP="build/Snapzy-arm64.xcarchive/Products/Applications/Snapzy.app"
+          test -d "$APP"
+          codesign --force --deep --sign - --timestamp=none "$APP" || true
+          STAGE="build/dmg"
+          rm -rf "$STAGE" && mkdir -p "$STAGE"
+          ditto "$APP" "$STAGE/Snapzy.app"
+          ln -s /Applications "$STAGE/Applications"
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
+          DMG="Snapzy-${VERSION}-arm64-local.dmg"
+          hdiutil create -volname "Snapzy" -srcfolder "$STAGE" -ov -format UDZO "build/$DMG"
+          echo "dmg=build/$DMG" >> "$GITHUB_OUTPUT"
+          echo "name=$DMG" >> "$GITHUB_OUTPUT"
+          shasum -a 256 "build/$DMG"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snapzy-arm64-local-dmg
+          path: ${{ steps.pkg.outputs.dmg }}
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DMG: ${{ steps.pkg.outputs.dmg }}
+          DMG_NAME: ${{ steps.pkg.outputs.name }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$DMG" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$DMG" --title "Snapzy Local $RELEASE_TAG" --notes "Personal local build (arm64, ad-hoc signed, not notarized). If macOS blocks it: xattr -dr com.apple.quarantine /Applications/Snapzy.app"
+          fi
