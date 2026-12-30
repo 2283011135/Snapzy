@@ -2005,7 +2005,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle cloud upload history"
+            "value": "Pin the clipboard image to the screen"
           }
         },
         "es": {
@@ -2053,13 +2053,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示或隐藏云端上传历史"
+            "value": "将剪贴板中的图片贴在屏幕上"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "顯示或隱藏雲端上傳歷史"
+            "value": "將剪貼簿中的圖片貼在螢幕上"
           }
         }
       }
@@ -2423,16 +2423,16 @@
     "preferences-shortcuts.edit-latest-capture": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit latest capture"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Neueste Erfassung bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit latest capture"
           }
         },
         "es": {
@@ -2445,6 +2445,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modifier la dernière capture"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עריכת הצילום האחרון"
           }
         },
         "ja": {
@@ -2482,28 +2488,22 @@
             "state": "translated",
             "value": "編輯最新擷取"
           }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "עריכת הצילום האחרון"
-          }
         }
       }
     },
     "preferences-shortcuts.edit-latest-capture-description": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the editor for the most recent capture while its preview is showing"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Öffnen Sie den Editor für die letzte Erfassung, während deren Vorschau angezeigt wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the editor for the most recent capture while its preview is showing"
           }
         },
         "es": {
@@ -2516,6 +2516,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir l’éditeur pour la capture la plus récente pendant que son aperçu est affiché."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחת העורך עבור הצילום האחרון בזמן שהתצוגה המקדימה שלו מוצגת"
           }
         },
         "ja": {
@@ -2552,12 +2558,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在顯示預覽時開啟最新擷取的編輯器。"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "פתיחת העורך עבור הצילום האחרון בזמן שהתצוגה המקדימה שלו מוצגת"
           }
         }
       }
@@ -4132,16 +4132,16 @@
     "preferences-shortcuts.quick-access-section": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Access"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schnellzugriff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Access"
           }
         },
         "es": {
@@ -4154,6 +4154,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accès rapide"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גישה מהירה"
           }
         },
         "ja": {
@@ -4191,28 +4197,22 @@
             "state": "translated",
             "value": "快速訪問"
           }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "גישה מהירה"
-          }
         }
       }
     },
     "preferences-shortcuts.quick-access-section-description": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shortcuts active while a Quick Access preview is on screen."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Verknüpfungen, die aktiv sind, während eine Schnellzugriff-Vorschau auf dem Bildschirm angezeigt wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts active while a Quick Access preview is on screen."
           }
         },
         "es": {
@@ -4225,6 +4225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Raccourcis actifs lorsqu’un aperçu de l’Accès rapide est affiché à l’écran."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קיצורים שפעילים בזמן שתצוגה מקדימה של הגישה המהירה מוצגת."
           }
         },
         "ja": {
@@ -4261,12 +4267,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "快速訪問預覽顯示在螢幕上時處於啟用狀態的快速鍵。"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "קיצורים שפעילים בזמן שתצוגה מקדימה של הגישה המהירה מוצגת."
           }
         }
       }
@@ -5198,34 +5198,34 @@
     "preferences-shortcuts.smart-element-capture-description": {
       "extractionState": "stale",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie ein bestimmtes UI-Element aus"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Live-highlight an accessible UI element, then click to capture it"
           }
         },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một thành phần giao diện người dùng cụ thể như cửa sổ, menu hoặc nút"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择特定的UI元素，如窗口、菜单或按钮"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選擇特定的UI元素，如視窗、選單或按鈕"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Selecciona un elemento de IU específico como una ventana, menú o botón"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez un élément d'interface utilisateur spécifique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדגשה חיה של רכיב ממשק נגיש, ולחיצה כדי לצלם אותו"
           }
         },
         "ja": {
@@ -5246,22 +5246,22 @@
             "value": "Выберите определенный элемент интерфейса"
           }
         },
-        "fr": {
+        "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sélectionnez un élément d'interface utilisateur spécifique"
+            "value": "Chọn một thành phần giao diện người dùng cụ thể như cửa sổ, menu hoặc nút"
           }
         },
-        "de": {
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen Sie ein bestimmtes UI-Element aus"
+            "value": "选择特定的UI元素，如窗口、菜单或按钮"
           }
         },
-        "he": {
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "הדגשה חיה של רכיב ממשק נגיש, ולחיצה כדי לצלם אותו"
+            "value": "選擇特定的UI元素，如視窗、選單或按鈕"
           }
         }
       }
@@ -5760,6 +5760,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "工具快速鍵"
+          }
+        }
+      }
+    },
+    "preferences-shortcuts.video-editor-actions-description": {
+      "comment": "Help text for the Video Editor action shortcuts card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kürzel, die nur im aktiven Video-Editor-Fenster gelten. Eingebaute Editor-Tasten wie ⌘Z, ⌘S, ⌘U und ⌘B lassen sich nicht neu zuweisen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts that work only while a Video Editor window is focused. Built-in editor keys such as ⌘Z, ⌘S, ⌘U, and ⌘B can't be reassigned."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajos que solo funcionan con una ventana del editor de vídeo activa. Las teclas integradas del editor, como ⌘Z, ⌘S, ⌘U y ⌘B, no se pueden reasignar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourcis actifs uniquement quand une fenêtre de l’éditeur vidéo est au premier plan. Les touches intégrées comme ⌘Z, ⌘S, ⌘U et ⌘B ne peuvent pas être réattribuées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קיצורים שפועלים רק כשחלון של עורך הווידאו פעיל. אי אפשר להקצות מחדש מקשים מובנים של העורך כמו ⌘Z, ‏⌘S, ‏⌘U ו-⌘B."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオエディタのウインドウが前面にあるときだけ使えるショートカットです。⌘Z、⌘S、⌘U、⌘B などエディタ組み込みのキーは割り当てられません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기 창이 활성화되어 있을 때만 작동하는 단축키입니다. ⌘Z, ⌘S, ⌘U, ⌘B 같은 편집기 기본 키는 다시 지정할 수 없습니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сочетания работают, только когда активно окно видеоредактора. Встроенные клавиши редактора, такие как ⌘Z, ⌘S, ⌘U и ⌘B, переназначить нельзя."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt chỉ hoạt động khi cửa sổ trình sửa video đang được chọn. Không thể gán lại các phím có sẵn của trình sửa như ⌘Z, ⌘S, ⌘U và ⌘B."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在视频编辑器窗口处于活跃状态时生效的快捷键。⌘Z、⌘S、⌘U、⌘B 等编辑器内置按键无法重新分配。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅在影片編輯器視窗處於使用中時生效的快速鍵。⌘Z、⌘S、⌘U、⌘B 等編輯器內建按鍵無法重新指定。"
+          }
+        }
+      }
+    },
+    "preferences-shortcuts.video-editor-actions-page-description": {
+      "comment": "Shortcuts overview card subtitle for Video Editor actions",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI-Eingabe im Video-Editor öffnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the AI prompt from the video editor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el aviso de IA desde el editor de vídeo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l’invite IA depuis l’éditeur vidéo."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחת שורת ה-AI מעורך הווידאו."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオエディタでAIプロンプトを開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기에서 AI 프롬프트를 엽니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть поле ИИ в видеоредакторе."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ô nhập AI trong trình sửa video."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在视频编辑器中打开 AI 输入框。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在影片編輯器中開啟 AI 輸入框。"
           }
         }
       }
@@ -6758,6 +6902,78 @@
         }
       }
     },
+    "shortcut-overlay.inside-video-editor": {
+      "comment": "Subtitle for Video Editor action shortcuts in overlay",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Video-Editor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inside video editor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro del editor de vídeo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’éditeur vidéo"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בתוך עורך הווידאו"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオエディタ内"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기 안에서"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В видеоредакторе"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong trình sửa video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在视频编辑器中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在影片編輯器中"
+          }
+        }
+      }
+    },
     "shortcut-overlay.nudge-10px": {
       "extractionState": "stale",
       "localizations": {
@@ -7752,6 +7968,78 @@
         }
       }
     },
+    "shortcut-overlay.video-editor-actions": {
+      "comment": "Shortcut overlay section title and Settings → Shortcuts card title for Video Editor action shortcuts",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video-Editor-Aktionen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video Editor Actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones del editor de vídeo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions de l’éditeur vidéo"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פעולות עורך הווידאו"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオエディタのアクション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기 동작"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия видеоредактора"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác trình sửa video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频编辑器操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影片編輯器動作"
+          }
+        }
+      }
+    },
     "shortcut-recorder.click-to-record": {
       "extractionState": "stale",
       "localizations": {
@@ -8320,6 +8608,78 @@
         }
       }
     },
+    "shortcut-validation.already-used-by-video-editor": {
+      "comment": "Validation error for duplicate shortcut in the video editor. %@ is the conflicting action name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits von %@ im Video-Editor verwendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already used by %@ in Video Editor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya lo usa %@ en el editor de vídeo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà utilisé par %@ dans l’éditeur vidéo."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבר בשימוש על ידי %@ בעורך הווידאו."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビデオエディタの%@で使用中です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기의 %@에서 이미 사용 중입니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже используется: %@ в видеоредакторе."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã được dùng cho %@ trong trình sửa video."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被视频编辑器中的“%@”使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被影片編輯器中的「%@」使用。"
+          }
+        }
+      }
+    },
     "shortcut-validation.matches-system-conflict": {
       "extractionState": "stale",
       "localizations": {
@@ -8600,6 +8960,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "停留在卡片上時會覆蓋「%@」。"
+          }
+        }
+      }
+    },
+    "shortcut-validation.reserved-by-video-editor": {
+      "comment": "Validation error when a Video Editor action shortcut matches a built-in editor shortcut such as ⌘Z or ⌘S",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Video-Editor verwendet dieses Kürzel bereits."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Video Editor already uses this shortcut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El editor de vídeo ya usa este atajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’éditeur vidéo utilise déjà ce raccourci."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עורך הווידאו כבר משתמש בקיצור הזה."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このショートカットはビデオエディタで使用されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 편집기에서 이미 사용하는 단축키입니다."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это сочетание уже занято видеоредактором."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình sửa video đã dùng phím tắt này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频编辑器已在使用此快捷键。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影片編輯器已在使用此快速鍵。"
           }
         }
       }
@@ -8955,438 +9387,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS 螢幕截圖和錄製選項"
-          }
-        }
-      }
-    },
-    "shortcut-overlay.video-editor-actions": {
-      "comment": "Shortcut overlay section title and Settings → Shortcuts card title for Video Editor action shortcuts",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video Editor Actions"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video-Editor-Aktionen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acciones del editor de vídeo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actions de l’éditeur vidéo"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "פעולות עורך הווידאו"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビデオエディタのアクション"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기 동작"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Действия видеоредактора"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thao tác trình sửa video"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "视频编辑器操作"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "影片編輯器動作"
-          }
-        }
-      }
-    },
-    "shortcut-overlay.inside-video-editor": {
-      "comment": "Subtitle for Video Editor action shortcuts in overlay",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inside video editor"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Video-Editor"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dentro del editor de vídeo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans l’éditeur vidéo"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "בתוך עורך הווידאו"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビデオエディタ内"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기 안에서"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В видеоредакторе"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trong trình sửa video"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在视频编辑器中"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在影片編輯器中"
-          }
-        }
-      }
-    },
-    "shortcut-validation.already-used-by-video-editor": {
-      "comment": "Validation error for duplicate shortcut in the video editor. %@ is the conflicting action name.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Already used by %@ in Video Editor."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereits von %@ im Video-Editor verwendet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya lo usa %@ en el editor de vídeo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déjà utilisé par %@ dans l’éditeur vidéo."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "כבר בשימוש על ידי %@ בעורך הווידאו."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビデオエディタの%@で使用中です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기의 %@에서 이미 사용 중입니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уже используется: %@ в видеоредакторе."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã được dùng cho %@ trong trình sửa video."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已被视频编辑器中的“%@”使用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已被影片編輯器中的「%@」使用。"
-          }
-        }
-      }
-    },
-    "shortcut-validation.reserved-by-video-editor": {
-      "comment": "Validation error when a Video Editor action shortcut matches a built-in editor shortcut such as ⌘Z or ⌘S",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Video Editor already uses this shortcut."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Video-Editor verwendet dieses Kürzel bereits."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El editor de vídeo ya usa este atajo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’éditeur vidéo utilise déjà ce raccourci."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "עורך הווידאו כבר משתמש בקיצור הזה."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このショートカットはビデオエディタで使用されています。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기에서 이미 사용하는 단축키입니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это сочетание уже занято видеоредактором."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trình sửa video đã dùng phím tắt này."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "视频编辑器已在使用此快捷键。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "影片編輯器已在使用此快速鍵。"
-          }
-        }
-      }
-    },
-    "preferences-shortcuts.video-editor-actions-page-description": {
-      "comment": "Shortcuts overview card subtitle for Video Editor actions",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the AI prompt from the video editor."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die KI-Eingabe im Video-Editor öffnen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre el aviso de IA desde el editor de vídeo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir l’invite IA depuis l’éditeur vidéo."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "פתיחת שורת ה-AI מעורך הווידאו."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビデオエディタでAIプロンプトを開きます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기에서 AI 프롬프트를 엽니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть поле ИИ в видеоредакторе."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở ô nhập AI trong trình sửa video."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在视频编辑器中打开 AI 输入框。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在影片編輯器中開啟 AI 輸入框。"
-          }
-        }
-      }
-    },
-    "preferences-shortcuts.video-editor-actions-description": {
-      "comment": "Help text for the Video Editor action shortcuts card",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shortcuts that work only while a Video Editor window is focused. Built-in editor keys such as ⌘Z, ⌘S, ⌘U, and ⌘B can't be reassigned."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kürzel, die nur im aktiven Video-Editor-Fenster gelten. Eingebaute Editor-Tasten wie ⌘Z, ⌘S, ⌘U und ⌘B lassen sich nicht neu zuweisen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atajos que solo funcionan con una ventana del editor de vídeo activa. Las teclas integradas del editor, como ⌘Z, ⌘S, ⌘U y ⌘B, no se pueden reasignar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raccourcis actifs uniquement quand une fenêtre de l’éditeur vidéo est au premier plan. Les touches intégrées comme ⌘Z, ⌘S, ⌘U et ⌘B ne peuvent pas être réattribuées."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "קיצורים שפועלים רק כשחלון של עורך הווידאו פעיל. אי אפשר להקצות מחדש מקשים מובנים של העורך כמו ⌘Z, ‏⌘S, ‏⌘U ו-⌘B."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビデオエディタのウインドウが前面にあるときだけ使えるショートカットです。⌘Z、⌘S、⌘U、⌘B などエディタ組み込みのキーは割り当てられません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "비디오 편집기 창이 활성화되어 있을 때만 작동하는 단축키입니다. ⌘Z, ⌘S, ⌘U, ⌘B 같은 편집기 기본 키는 다시 지정할 수 없습니다."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сочетания работают, только когда активно окно видеоредактора. Встроенные клавиши редактора, такие как ⌘Z, ⌘S, ⌘U и ⌘B, переназначить нельзя."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phím tắt chỉ hoạt động khi cửa sổ trình sửa video đang được chọn. Không thể gán lại các phím có sẵn của trình sửa như ⌘Z, ⌘S, ⌘U và ⌘B."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅在视频编辑器窗口处于活跃状态时生效的快捷键。⌘Z、⌘S、⌘U、⌘B 等编辑器内置按键无法重新分配。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "僅在影片編輯器視窗處於使用中時生效的快速鍵。⌘Z、⌘S、⌘U、⌘B 等編輯器內建按鍵無法重新指定。"
           }
         }
       }

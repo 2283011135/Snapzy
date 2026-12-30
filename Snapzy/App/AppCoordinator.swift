@@ -58,6 +58,16 @@ final class AppCoordinator {
 
     AppStatusBarController.shared.setup(viewModel: environment.screenCaptureViewModel)
 
+    // First launch without Screen Recording permission: prompt once so capture menus are usable.
+    Task { @MainActor [environment] in
+      try? await Task.sleep(nanoseconds: 1_500_000_000)
+      let viewModel = environment.screenCaptureViewModel
+      let key = "didAutoRequestScreenRecordingPermission.v1"
+      guard !viewModel.hasPermission, !defaults.bool(forKey: key) else { return }
+      defaults.set(true, forKey: key)
+      viewModel.requestPermission()
+    }
+
     CLIServer.shared.startIfEnabled()
     OCRWarmUpService.shared.start()
 

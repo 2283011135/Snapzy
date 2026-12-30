@@ -723,7 +723,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud Uploads"
+            "value": "Pin to Screen"
           }
         },
         "es": {
@@ -771,13 +771,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上传到云端"
+            "value": "贴图"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上傳至雲端"
+            "value": "貼圖"
           }
         }
       }
